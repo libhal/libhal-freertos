@@ -1,0 +1,95 @@
+# Copyright 2026 Khalil Estell and the libhal contributors
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+from pathlib import Path
+
+from conan import ConanFile
+from conan.errors import ConanInvalidConfiguration
+from conan.tools.build import check_min_cppstd
+from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
+from conan.tools.files import copy
+
+required_conan_version = ">=2.18.0"
+
+
+class FreeRTOSIntegration(ConanFile):
+    name = "libhal-freertos"
+    license = "Apache-2.0"
+    description = "FreeRTOS waiter provider for libhal v5"
+    package_type = "static-library"
+    settings = "os", "arch", "compiler", "build_type"
+    exports_sources = "CMakeLists.txt", "modules/*", "tests/*"
+
+    def set_version(self):
+        if not self.version:
+            self.version = "2.0.0-alpha.1"
+
+    def export_sources(self):
+        copy(self, "LICENSE", src=str(Path(self.recipe_folder).parent),
+             dst=self.export_sources_folder)
+
+    def requirements(self):
+        self.requires("libhal/5.0.0-alpha.29")
+        if self.settings.os == "baremetal":
+            self.requires("freertos/10.6.0", transitive_headers=True)
+
+    def build_requirements(self):
+        self.tool_requires("cmake/[^4.5.0]")
+        self.tool_requires("ninja/[^1.13.1]")
+        self.tool_requires("libhal-cmake-util/[^5.0.16]")
+        if self.settings.os != "baremetal":
+            self.test_requires("boost-ext-ut/2.3.1")
+
+    def validate(self):
+        check_min_cppstd(self, "23")
+        if self.settings.os == "baremetal":
+            kernel = self.dependencies["freertos"].options
+            if (not kernel.configUSE_TASK_NOTIFICATIONS or
+                    int(str(kernel.configTASK_NOTIFICATION_ARRAY_ENTRIES)) < 2 or
+                    int(str(kernel.configNUM_THREAD_LOCAL_STORAGE_POINTERS)) < 1):
+                raise ConanInvalidConfiguration(
+                    "Waiters need task notifications, two notification entries, "
+                    "and one reserved TLS pointer")
+
+    def layout(self):
+        folder = "-".join(str(value) for value in (
+            self.settings.os, self.settings.arch, self.settings.compiler,
+            self.settings.compiler.version))
+        cmake_layout(self, build_folder=str(Path("build") / folder))
+
+    def generate(self):
+        tc = CMakeToolchain(self)
+        tc.generator = "Ninja"
+        tc.variables["LIBHAL_FREERTOS_HOST_TESTS"] = self.settings.os != "baremetal"
+        tc.generate()
+        CMakeDeps(self).generate()
+
+    def build(self):
+        cmake = CMake(self)
+        cmake.configure()
+        cmake.build()
+        if self.settings.os != "baremetal":
+            cmake.ctest(["--output-on-failure"])
+
+    def package(self):
+        if self.settings.os != "baremetal":
+            raise ConanInvalidConfiguration(
+                "Host builds are simulated tests only and cannot be packaged")
+        CMake(self).install()
+        copy(self, "LICENSE", src=self.source_folder,
+             dst=str(Path(self.package_folder) / "licenses"))
+
+    def package_info(self):
+        self.cpp_info.set_property("cmake_find_mode", "none")
+        self.cpp_info.builddirs.append("lib/cmake")
