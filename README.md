@@ -7,6 +7,9 @@
 
 FreeRTOS utilities for developers using libhal.
 
+The libhal v5 waiter integration is developed under [`v2/`](v2/README.md).
+The root recipe and sources remain the legacy libhal v4 integration.
+
 > [!INFO]
 > The versions of this project are not associated with FreeRTOS. This package
 > will aim to support the latest version of FreeRTOS that is provided by the
