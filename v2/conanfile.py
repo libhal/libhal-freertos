@@ -56,11 +56,9 @@ class FreeRTOSIntegration(ConanFile):
         if self.settings.os == "baremetal":
             kernel = self.dependencies["freertos"].options
             if (not kernel.configUSE_TASK_NOTIFICATIONS or
-                    int(str(kernel.configTASK_NOTIFICATION_ARRAY_ENTRIES)) < 2 or
-                    int(str(kernel.configNUM_THREAD_LOCAL_STORAGE_POINTERS)) < 1):
+                    int(str(kernel.configTASK_NOTIFICATION_ARRAY_ENTRIES)) < 2):
                 raise ConanInvalidConfiguration(
-                    "Waiters need task notifications, two notification entries, "
-                    "and one reserved TLS pointer")
+                    "Waiters need task notifications and two notification entries")
 
     def layout(self):
         folder = "-".join(str(value) for value in (

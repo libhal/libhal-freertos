@@ -23,7 +23,6 @@ StaticTask_t control;
 StackType_t stack[512];
 void entry(void*)
 {
-  static hal::freertos::task_waiter waiter(xTaskGetCurrentTaskHandle());
   for (;;) {
     hal::sleep_for(std::chrono::milliseconds(1));
   }

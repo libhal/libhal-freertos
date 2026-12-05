@@ -21,7 +21,7 @@ typedef int BaseType_t;
 typedef struct fake_task* TaskHandle_t;
 #define configUSE_TASK_NOTIFICATIONS 1
 #define configTASK_NOTIFICATION_ARRAY_ENTRIES 3
-#define configNUM_THREAD_LOCAL_STORAGE_POINTERS 1
+#define configNUM_THREAD_LOCAL_STORAGE_POINTERS 0
 #define configTICK_RATE_HZ 1000
 #define portMAX_DELAY ((TickType_t)65535)
 #define pdFALSE 0
