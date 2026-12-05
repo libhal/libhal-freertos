@@ -38,12 +38,6 @@
     "bytes": 22608,
     "sha256": "2e1f6359bbec486f64c8a0eac105422993ac0b27aaaf7d41f60abaea3d1e01ca"
   },
-  "original_firmware": {
-    "bytes": 65536,
-    "restored": true,
-    "full_image_readback_verification": "PASS",
-    "backup_provenance": "Integrity-checked full backup from the initial validation, restored to the same device after the PR rerun"
-  },
   "logs": [
     "serial-run-1.log",
     "serial-run-2.log",

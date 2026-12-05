@@ -47,7 +47,6 @@ DTR/reset wiring above. Replace `<port>` with that board's serial port.
 set -e
 python3 -m pip install stm32loader pyserial
 stm32loader -p <port> -B -f F1
-stm32loader -p <port> -B -f F1 -r -l 65536 -n /tmp/board-original.bin
 stm32loader -p <port> -B -f F1 -e -w -v -n \
   v2/hardware_test/stm32f103c8/build/MinSizeRel/hardware_test.bin
 python3 v2/hardware_test/stm32f103c8/run_serial.py \
@@ -58,15 +57,6 @@ The serial bootloader can fail to synchronize on the first attempt; retry once.
 The capture script resets an already-flashed board, records each run separately,
 and fails on a reported assertion, timeout, or missing `RESULT PASS`. It does
 not flash firmware or overwrite existing captures.
-
-Restore the original image afterwards and verify its readback:
-
-```sh
-stm32loader -p <port> -B -f F1 -e -w -v -n /tmp/board-original.bin
-```
-
-Keep board backups and generated binaries local; they are not test results
-to commit.
 
 ## Checks and evidence
 
@@ -90,8 +80,7 @@ diagnostic, not a fixed pass criterion.
 
 All three captures were produced by the repository version of the harness.
 The results JSON records its source and image hashes, package revisions,
-section sizes and original-firmware restoration. UART CRLF line endings in the
-committed logs are normalized to LF.
+and section sizes.
 
 The IRQ source is software-pending, not a peripheral input or external signal.
 Timing uses the MCU's clock and DWT; there was no independent clock or scope
