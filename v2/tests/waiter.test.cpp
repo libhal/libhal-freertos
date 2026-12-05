@@ -213,6 +213,10 @@ try {
     expect(waits == std::vector<TickType_t>{ 3 });
     expect(not first.block_for(-1ns));
     expect(waits.back() == 0U);
+    expect(not first.block_for(1ns));
+    expect(waits.back() == 2U);
+    expect(not first.block_for(2ms));
+    expect(waits.back() == 3U);
   };
   "timeout handles rollover and aborted delay"_test = [] {
     reset();
