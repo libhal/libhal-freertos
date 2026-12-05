@@ -1,5 +1,6 @@
 {
   "result": "PASS",
+  "source_commit": "fed026a",
   "target": {
     "chip_id": "0x410",
     "reported_family": "STM32F10x medium-density",
