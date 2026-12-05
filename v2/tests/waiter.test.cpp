@@ -23,30 +23,24 @@ import hal.freertos;
 
 struct fake_task
 {
-  void* tls = nullptr;
   std::array<unsigned int, 3> notifications{};
 };
 
 namespace {
-std::array<fake_task, 2> tasks;
-TaskHandle_t running = &tasks[0];
-TickType_t now = 0;
-bool in_interrupt = false;
-bool abort_once = false;
-unsigned int task_notifications = 0;
-unsigned int isr_notifications = 0;
-unsigned int yields = 0;
-std::vector<TickType_t> waits;
-std::vector<TickType_t> sleeps;
-void (*on_wait)() = nullptr;
-
-// Permanent task/waiter pairs, as required by the provider's lifetime contract.
-hal::freertos::task_waiter first(&tasks[0]);
-hal::freertos::task_waiter second(&tasks[1]);
+thread_local fake_task task;
+thread_local TickType_t now = 0;
+thread_local bool in_interrupt = false;
+thread_local bool abort_once = false;
+thread_local unsigned int task_handle_queries = 0;
+thread_local unsigned int task_notifications = 0;
+thread_local unsigned int isr_notifications = 0;
+thread_local unsigned int yields = 0;
+thread_local std::vector<TickType_t> waits;
+thread_local std::vector<TickType_t> sleeps;
+thread_local void (*on_wait)() = nullptr;
 
 void reset()
 {
-  running = &tasks[0];
   now = 0;
   in_interrupt = false;
   abort_once = false;
@@ -56,9 +50,7 @@ void reset()
   waits.clear();
   sleeps.clear();
   on_wait = nullptr;
-  for (auto& task : tasks) {
-    std::ranges::fill(task.notifications, 0U);
-  }
+  std::ranges::fill(task.notifications, 0U);
 }
 }  // namespace
 
@@ -75,24 +67,8 @@ extern "C"
   }
   TaskHandle_t xTaskGetCurrentTaskHandle(void)
   {
-    return running;
-  }
-  void* pvTaskGetThreadLocalStoragePointer(TaskHandle_t p_task,
-                                           BaseType_t p_index)
-  {
-    if (p_index != 0) {
-      std::terminate();
-    }
-    return (p_task == nullptr ? running : p_task)->tls;
-  }
-  void vTaskSetThreadLocalStoragePointer(TaskHandle_t p_task,
-                                         BaseType_t p_index,
-                                         void* p_pointer)
-  {
-    if (p_index != 0) {
-      std::terminate();
-    }
-    p_task->tls = p_pointer;
+    ++task_handle_queries;
+    return &task;
   }
   BaseType_t xTaskNotifyIndexed(TaskHandle_t p_task,
                                 UBaseType_t p_index,
@@ -127,11 +103,11 @@ extern "C"
       std::terminate();
     }
     waits.push_back(p_ticks);
-    if ((running->notifications[p_index] == 0U) and (on_wait != nullptr)) {
+    if ((task.notifications[p_index] == 0U) and (on_wait != nullptr)) {
       std::exchange(on_wait, nullptr)();
     }
-    if (running->notifications[p_index] != 0U) {
-      return std::exchange(running->notifications[p_index], 0U);
+    if (task.notifications[p_index] != 0U) {
+      return std::exchange(task.notifications[p_index], 0U);
     }
     now = static_cast<TickType_t>(now + (abort_once ? 1U : p_ticks));
     abort_once = false;
@@ -156,44 +132,83 @@ try {
   using namespace std::chrono_literals;
   hal::freertos::install_waiter_provider();
 
-  "provider follows the running task"_test = [] {
+  "provider constructs a stable waiter once per actual thread"_test = [] {
     reset();
-    expect(&hal::current_waiter() == &first);
-    running = &tasks[1];
-    expect(&hal::current_waiter() == &second);
+    auto* const first = &hal::current_waiter();
+    expect(task_handle_queries == 1U);
+    expect(&hal::current_waiter() == first);
+    expect(task_handle_queries == 1U);
+
+    std::binary_semaphore ready{ 0 };
+    std::binary_semaphore finish{ 0 };
+    hal::blocking_waiter* second = nullptr;
+    bool stable = false;
+    std::jthread other([&] {
+      second = &hal::current_waiter();
+      stable =
+        (&hal::current_waiter() == second) and (task_handle_queries == 1U);
+      ready.release();
+      finish.acquire();
+    });
+    ready.acquire();
+    expect(second != first);
+    expect(stable);
+    expect(&hal::current_waiter() == first);
+    finish.release();
+    other.join();
   };
   "notifications latch and coalesce before blocking"_test = [] {
     reset();
+    auto& first = hal::current_waiter();
     first.notify();
     first.notify();
-    expect(tasks[0].notifications[1] == 1U);
+    expect(task.notifications[1] == 1U);
     first.block();
     expect(now == 0U);
-    expect(tasks[0].notifications[1] == 0U);
+    expect(task.notifications[1] == 0U);
     expect(task_notifications == 2U);
   };
-  "ISR notification targets another task and yields"_test = [] {
-    reset();
-    in_interrupt = true;
-    second.notify();
-    in_interrupt = false;
-    expect(isr_notifications == 1U);
-    expect(task_notifications == 0U);
-    expect(yields == 1U);
-    expect(not first.block_for(0ns));
-    running = &tasks[1];
-    expect(second.block_for(0ns));
-  };
+  "task and ISR notifications target another thread's captured waiter"_test =
+    [] {
+      for (auto const from_interrupt : { false, true }) {
+        reset();
+        auto& first = hal::current_waiter();
+        hal::notifier notifier;
+        std::binary_semaphore ready{ 0 };
+        std::binary_semaphore finish{ 0 };
+        bool notified = false;
+        std::jthread other([&] {
+          hal::notifier::scope operation(notifier, hal::notifier::no_disarm{});
+          ready.release();
+          finish.acquire();
+          notified = operation.block_for(0ns);
+        });
+        ready.acquire();
+        in_interrupt = from_interrupt;
+        notifier.notify();
+        in_interrupt = false;
+        expect(isr_notifications == static_cast<unsigned int>(from_interrupt));
+        expect(task_notifications ==
+               static_cast<unsigned int>(not from_interrupt));
+        expect(yields == static_cast<unsigned int>(from_interrupt));
+        expect(not first.block_for(0ns));
+        finish.release();
+        other.join();
+        expect(notified);
+      }
+    };
   "clear preserves other notification slots"_test = [] {
     reset();
-    tasks[0].notifications[0] = 42U;
+    auto& first = hal::current_waiter();
+    task.notifications[0] = 42U;
     first.notify();
     first.clear();
     expect(not first.block_for(0ns));
-    expect(tasks[0].notifications[0] == 42U);
+    expect(task.notifications[0] == 42U);
   };
   "timeouts round upward and include tick phase"_test = [] {
     reset();
+    auto& first = hal::current_waiter();
     expect(not first.block_for(1500us));
     expect(waits == std::vector<TickType_t>{ 3 });
     expect(not first.block_for(-1ns));
@@ -201,6 +216,7 @@ try {
   };
   "timeout handles rollover and aborted delay"_test = [] {
     reset();
+    auto& first = hal::current_waiter();
     now = 65535;
     abort_once = true;
     expect(not first.block_for(1ms));
@@ -209,17 +225,20 @@ try {
   };
   "long waits stay finite and chunk without early timeout"_test = [] {
     reset();
+    auto& first = hal::current_waiter();
     expect(not first.block_for(70s));
     expect(waits == std::vector<TickType_t>{ 65534, 4468 });
   };
   "maximum duration conversion stays finite"_test = [] {
     reset();
+    auto& first = hal::current_waiter();
     first.notify();
     expect(first.block_for(hal::time_duration::max()));
     expect(waits.front() < portMAX_DELAY);
   };
   "sleep ignores notifications and tolerates early returns"_test = [] {
     reset();
+    auto& first = hal::current_waiter();
     first.notify();
     abort_once = true;
     hal::sleep_for(1ms);
@@ -230,10 +249,11 @@ try {
   };
   "notifier scope wakes and clears the captured task waiter"_test = [] {
     reset();
+    auto& first = hal::current_waiter();
     hal::notifier notifier;
     {
       hal::notifier::scope operation(notifier, hal::notifier::no_disarm{});
-      on_wait = +[] { first.notify(); };
+      on_wait = +[] { hal::current_waiter().notify(); };
       expect(operation.block_for(1ms));
       first.notify();
     }

@@ -3,19 +3,29 @@
 The libhal v5 waiter provider. The repository root remains the legacy v1
 implementation; this version does not build its unfinished task/TLS wrapper.
 
-Construct one `hal::freertos::task_waiter` in permanent storage per FreeRTOS task,
-passing that task's non-null `TaskHandle_t`. Register it before the task starts,
-or construct it from that task's own entry point. Call
-`hal::freertos::install_waiter_provider()` before starting the scheduler.
-Then `hal::current_waiter()`, `hal::sleep_for()`, and driver notifiers select
-the running task automatically.
+Call `hal::freertos::install_waiter_provider()` before starting the scheduler.
+Each task's first call to `hal::current_waiter()` constructs its waiter in
+function-local C++ `thread_local` storage, capturing that task's handle once.
+Later calls return the same waiter. No task handles, manual waiter construction,
+or FreeRTOS TLS pointer slots are required from application code.
 
-Task notification index **1** and TLS pointer index **0** are reserved. The
-provider uses neither C++ `thread_local` nor the unfinished emutls shim. This
-FreeRTOS pointer slot is independent of picolibc's C-runtime TLS mechanism.
-External code must not consume or overwrite the reserved slots. Tasks and
-their waiters must outlive every notifier that can reach them; task deletion
-and waiter unregistration are outside this initial implementation.
+Task notification index **1** is reserved for the coalescing wakeup latch.
+External code must not consume or overwrite it. Driver notifiers retain a
+pointer to the initiating task's waiter, so completion wakes that task even
+when another task is running. Tasks using this provider must remain alive
+while any notifier could reach their waiter; task deletion remains unsupported.
+
+## C++ TLS prerequisite
+
+The runtime must allocate and initialize a separate C++ TLS block for each task
+and switch it with the task context. This provider uses the compiler's native
+`thread_local` implementation; it does not install a TLS runtime or use the
+legacy emutls shim. FreeRTOS TLS pointer slots alone do not provide C++ TLS.
+
+The current `freertos/10.6.0` package installs `picolibc-freertos.h` but does not
+enable its C-runtime TLS hooks. That runtime integration must be supplied before
+using this provider on hardware. Native tests use the host's working TLS runtime;
+the cross-built consumer verifies compilation and linking, not task isolation.
 
 Blocking operations require the owning task, a running (not suspended)
 scheduler, and task context. Notifications support both task and ISR context;

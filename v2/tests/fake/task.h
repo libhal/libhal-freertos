@@ -18,8 +18,6 @@
 extern "C"
 {
 #endif
-  void* pvTaskGetThreadLocalStoragePointer(TaskHandle_t, BaseType_t);
-  void vTaskSetThreadLocalStoragePointer(TaskHandle_t, BaseType_t, void*);
   TaskHandle_t xTaskGetCurrentTaskHandle(void);
   BaseType_t xTaskGetSchedulerState(void);
   BaseType_t xTaskNotifyIndexed(TaskHandle_t,

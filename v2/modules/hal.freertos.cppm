@@ -24,66 +24,50 @@ import hal;
 namespace hal::inline v5::freertos {
 static_assert(configUSE_TASK_NOTIFICATIONS == 1);
 static_assert(configTASK_NOTIFICATION_ARRAY_ENTRIES > 1);
-static_assert(configNUM_THREAD_LOCAL_STORAGE_POINTERS > 0);
 static_assert(configTICK_RATE_HZ > 0);
 static_assert(configTICK_RATE_HZ <= 1'000'000'000);
 
 /**
  * @brief One task's blocking waiter, backed by a binary task notification.
  *
- * Reserves task notification index 1 and FreeRTOS TLS pointer index 0.
- * Construct before starting the task, or from that task itself. The waiter
- * and task must both outlive every notifier that can reach the waiter.
- * Use permanent storage; deleting tasks and unregistering waiters is not
- * supported by this initial provider.
+ * Constructed automatically in C++ thread-local storage on first use by each
+ * task. Reserves task notification index 1. The runtime must initialize and
+ * switch C++ TLS for every task before the provider is used. Tasks using this
+ * provider must remain alive while any notifier could reach their waiter.
  */
-export class task_waiter final : public hal::blocking_waiter
+class task_waiter final : public hal::blocking_waiter
 {
 public:
-  /**
-   * @brief Register a waiter for an existing FreeRTOS task.
-   * @param p_task - non-null task handle; it must not already have a waiter.
-   * @note Construction is a task-context operation, never an ISR operation.
-   */
-  explicit task_waiter(TaskHandle_t p_task) noexcept
-    : m_task(p_task)
-  {
-    if ((xPortIsInsideInterrupt() != pdFALSE) or (p_task == nullptr) or
-        (pvTaskGetThreadLocalStoragePointer(p_task, tls_index) != nullptr)) {
-      std::terminate();
-    }
-    vTaskSetThreadLocalStoragePointer(p_task, tls_index, this);
-  }
-
   task_waiter(task_waiter const&) = delete;
   task_waiter& operator=(task_waiter const&) = delete;
   task_waiter(task_waiter&&) = delete;
   task_waiter& operator=(task_waiter&&) = delete;
 
-  /// Permanent lifetime is required; no task or notifier may outlive this
-  /// object.
+  /// All notification sources must be detached before the owning task exits.
   ~task_waiter() = default;
 
   /**
-   * @brief Return the running task's registered waiter.
-   * @return blocking_waiter& - waiter stored in the task's reserved TLS slot.
-   * @note Calling from an ISR, outside scheduling, or an unregistered task is
-   * a contract violation.
+   * @brief Return the running task's automatically constructed waiter.
+   * @return blocking_waiter& - the calling task's thread-local waiter
+   * @note Calling from an ISR or outside scheduling is a contract violation.
    */
   static hal::blocking_waiter& current()
   {
     require_task_context();
-    auto* const instance = static_cast<task_waiter*>(
-      pvTaskGetThreadLocalStoragePointer(nullptr, tls_index));
-    if (instance == nullptr) {
-      std::terminate();
-    }
-    return *instance;
+    thread_local task_waiter instance{ xTaskGetCurrentTaskHandle() };
+    return instance;
   }
 
 private:
-  static constexpr BaseType_t tls_index = 0;
   static constexpr UBaseType_t notification_index = 1;
+
+  explicit task_waiter(TaskHandle_t p_task) noexcept
+    : m_task(p_task)
+  {
+    if (p_task == nullptr) {
+      std::terminate();
+    }
+  }
 
   static void require_task_context()
   {
@@ -183,11 +167,13 @@ private:
     return false;
   }
 
-  TaskHandle_t m_task;
+  TaskHandle_t const m_task;
 };
 
 /**
  * @brief Install the FreeRTOS waiter provider before starting the scheduler.
+ * @note Each task's waiter is constructed on its first call to
+ * hal::current_waiter(). The runtime must provide working per-task C++ TLS.
  * @return waiter_provider - previous provider, available for startup rollback.
  */
 export hal::waiter_provider install_waiter_provider() noexcept
