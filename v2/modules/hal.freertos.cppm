@@ -20,6 +20,7 @@ export module hal.freertos;
 
 import std;
 import hal;
+import hal.util;
 
 namespace hal::inline v5::freertos {
 static_assert(configUSE_TASK_NOTIFICATIONS == 1);
@@ -138,13 +139,9 @@ private:
   template<class Wait>
   static bool wait_for(time_duration p_duration, Wait p_wait)
   {
-    constexpr std::uint64_t nanoseconds_per_second = 1'000'000'000;
-    auto const ns = static_cast<std::uint64_t>(p_duration.count());
-    // Split the multiplication to avoid overflowing even for duration::max().
-    auto ticks = ((ns / nanoseconds_per_second) * configTICK_RATE_HZ) +
-                 ((((ns % nanoseconds_per_second) * configTICK_RATE_HZ) +
-                   (nanoseconds_per_second - 1)) /
-                  nanoseconds_per_second);
+    // The shared conversion rounds up and saturates very large durations.
+    auto ticks =
+      hal::cycles_per(configTICK_RATE_HZ * hal::hertz::unit, p_duration);
     constexpr auto capacity = static_cast<TickType_t>(portMAX_DELAY - 2U);
     static_assert(capacity > 0);
     while (ticks != 0U) {

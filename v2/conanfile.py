@@ -29,6 +29,8 @@ class FreeRTOSIntegration(ConanFile):
     description = "FreeRTOS waiter provider for libhal v5"
     package_type = "static-library"
     settings = "os", "arch", "compiler", "build_type"
+    options = {"freertos_version": ["ANY"]}
+    default_options = {"freertos_version": "10.6.0"}
     exports_sources = "CMakeLists.txt", "modules/*", "tests/*"
 
     def set_version(self):
@@ -40,9 +42,15 @@ class FreeRTOSIntegration(ConanFile):
              dst=self.export_sources_folder)
 
     def requirements(self):
-        self.requires("libhal/5.0.0-alpha.29")
+        # libhal 5 and libhal-util 6 are only released as pre-releases
+        # (alpha.N) so far. Remove include_prerelease once they are published.
+        self.requires("libhal/[>=5.0.0-alpha.30 <6, include_prerelease]",
+                      transitive_headers=True)
+        self.requires("libhal-util/[>=6.0.0-alpha.17 <7, include_prerelease]",
+                      transitive_headers=True)
         if self.settings.os == "baremetal":
-            self.requires("freertos/10.6.0", transitive_headers=True)
+            self.requires(f"freertos/{self.options.freertos_version}",
+                          transitive_headers=True)
 
     def build_requirements(self):
         self.tool_requires("cmake/[^4.5.0]")

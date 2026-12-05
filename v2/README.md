@@ -15,6 +15,9 @@ pointer to the initiating task's waiter, so completion wakes that task even
 when another task is running. Tasks using this provider must remain alive
 while any notifier could reach their waiter; task deletion remains unsupported.
 
+The Conan option `freertos_version` selects the kernel dependency and defaults
+to `10.6.0`. Other versions require an available, compatible FreeRTOS package.
+
 ## C++ TLS prerequisite
 
 The runtime must allocate and initialize a separate C++ TLS block for each task
@@ -35,6 +38,8 @@ not supported by the current single-core Cortex-M package.
 Positive timed waits round up and include an extra tick for tick phase, so
 they do not finish early. Long waits split into finite chunks; zero/negative
 timeouts poll without waiting. Sleep does not consume pending notifications.
+Conversion uses `hal::cycles_per()`, including its saturation for extremely
+large durations.
 
 ## Verification
 
