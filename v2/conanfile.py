@@ -63,6 +63,10 @@ class FreeRTOSIntegration(ConanFile):
         check_min_cppstd(self, "23")
         if self.settings.os == "baremetal":
             kernel = self.dependencies["freertos"].options
+            if not kernel.get_safe("configUSE_PICOLIBC_TLS", False):
+                raise ConanInvalidConfiguration(
+                    "Waiters require a picolibc toolchain and a kernel built with "
+                    "configUSE_PICOLIBC_TLS=True")
             if (not kernel.configUSE_TASK_NOTIFICATIONS or
                     int(str(kernel.configTASK_NOTIFICATION_ARRAY_ENTRIES)) < 2):
                 raise ConanInvalidConfiguration(

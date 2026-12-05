@@ -25,10 +25,27 @@ and switch it with the task context. This provider uses the compiler's native
 `thread_local` implementation; it does not install a TLS runtime or use the
 legacy emutls shim. FreeRTOS TLS pointer slots alone do not provide C++ TLS.
 
-The current `freertos/10.6.0` package installs `picolibc-freertos.h` but does not
-enable its C-runtime TLS hooks. That runtime integration must be supplied before
-using this provider on hardware. Native tests use the host's working TLS runtime;
-the cross-built consumer verifies compilation and linking, not task isolation.
+The kernel must be built with `configUSE_PICOLIBC_TLS=True`; the recipe rejects
+baremetal builds without it. The updated `freertos/10.6.0` package enables this
+by default for the standard Clang/picolibc toolchain. The standard GCC/newlib
+toolchain does not provide this runtime. FreeRTOS initializes each task's TLS
+and switches it with the task context; no application TLS shim is required.
+
+Picolibc stores TLS inside each task's stack allocation. Size every stack,
+including the idle and timer tasks, for the complete application's TLS image,
+alignment padding, and ordinary stack use. Task deletion does not invoke C++
+TLS destructors; the waiter provider's task-lifetime restriction still applies.
+
+Physical hardware verification is still pending; see
+[the validation tracking issue](https://github.com/libhal/libhal-freertos/issues/22).
+Native tests use the host's working TLS runtime, and the cross-built consumer
+verifies compilation and linking. The kernel's QEMU test exercises actual
+task switches with native C/C++ TLS; it does not validate a particular board.
+
+The shipped Clang 23 libc++abi still stores C++ exception state globally
+([tracking issue](https://github.com/libhal/llvm-toolchain/issues/63)).
+Picolibc TLS alone does not make exceptions safe across tasks with that runtime;
+the kernel's optional exception-isolation test exposes this separate limitation.
 
 Blocking operations require the owning task, a running (not suspended)
 scheduler, and task context. Notifications support both task and ISR context;
