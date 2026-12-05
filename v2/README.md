@@ -1,6 +1,7 @@
 # libhal-freertos v2
 
-The libhal v5 waiter provider. The repository root remains the legacy v1
+The libhal v5 waiter provider, currently supported with LLVM/Clang. GCC support
+is deferred. The repository root remains the legacy v1
 implementation; this version does not build its unfinished task/TLS wrapper.
 
 Call `hal::freertos::install_waiter_provider()` before starting the scheduler.
@@ -27,9 +28,8 @@ legacy emutls shim. FreeRTOS TLS pointer slots alone do not provide C++ TLS.
 
 The kernel must be built with `configUSE_PICOLIBC_TLS=True`; the recipe rejects
 baremetal builds without it. The updated `freertos/10.6.0` package enables this
-by default for both compilers. GCC uses the existing `prebuilt-picolibc`
-dependency; use `hal/tc/gcc-15`, whose picolibc build enables native TLS.
-Clang 23 includes picolibc in its toolchain. FreeRTOS initializes each task's
+by default. Clang 23 includes picolibc in its toolchain; no separate runtime
+package is required. FreeRTOS initializes each task's
 TLS and switches it with the task context; no application TLS shim is required.
 
 Picolibc stores TLS inside each task's stack allocation. Size every stack,

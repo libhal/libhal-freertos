@@ -60,6 +60,9 @@ class FreeRTOSIntegration(ConanFile):
             self.test_requires("boost-ext-ut/2.3.1")
 
     def validate(self):
+        if self.settings.compiler != "clang":
+            raise ConanInvalidConfiguration(
+                "Only LLVM/Clang is supported; GCC support is deferred")
         check_min_cppstd(self, "23")
         if self.settings.os == "baremetal":
             kernel = self.dependencies["freertos"].options
