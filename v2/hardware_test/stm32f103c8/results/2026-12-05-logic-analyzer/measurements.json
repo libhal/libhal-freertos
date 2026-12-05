@@ -1,0 +1,110 @@
+[
+  {
+    "session": "logic-run-1.sr",
+    "sample_rate_hz": 12000000,
+    "sample_count": 24000000,
+    "mux_select": "low",
+    "isr_channel": "D10",
+    "task_channel": "D11",
+    "isr_pulses": 32,
+    "task_pulses": 64,
+    "measurements": {
+      "isr_entry_to_task": {
+        "count": 32,
+        "min_us": 48.5,
+        "median_us": 48.583333333333336,
+        "max_us": 48.666666666666664
+      },
+      "isr_exit_to_task": {
+        "count": 32,
+        "min_us": 28.166666666666668,
+        "median_us": 28.25,
+        "max_us": 28.25
+      },
+      "isr_marker_width": {
+        "count": 32,
+        "min_us": 20.333333333333332,
+        "median_us": 20.333333333333332,
+        "max_us": 20.416666666666668
+      },
+      "tick_interval": {
+        "count": 31,
+        "min_us": 994.5,
+        "median_us": 999.1666666666666,
+        "max_us": 999.3333333333334
+      }
+    }
+  },
+  {
+    "session": "logic-run-2.sr",
+    "sample_rate_hz": 12000000,
+    "sample_count": 24000000,
+    "mux_select": "low",
+    "isr_channel": "D10",
+    "task_channel": "D11",
+    "isr_pulses": 32,
+    "task_pulses": 64,
+    "measurements": {
+      "isr_entry_to_task": {
+        "count": 32,
+        "min_us": 48.5,
+        "median_us": 48.583333333333336,
+        "max_us": 48.583333333333336
+      },
+      "isr_exit_to_task": {
+        "count": 32,
+        "min_us": 28.166666666666668,
+        "median_us": 28.25,
+        "max_us": 28.25
+      },
+      "isr_marker_width": {
+        "count": 32,
+        "min_us": 20.333333333333332,
+        "median_us": 20.333333333333332,
+        "max_us": 20.416666666666668
+      },
+      "tick_interval": {
+        "count": 31,
+        "min_us": 994.5833333333334,
+        "median_us": 999.25,
+        "max_us": 999.5
+      }
+    }
+  },
+  {
+    "session": "logic-run-3.sr",
+    "sample_rate_hz": 12000000,
+    "sample_count": 24000000,
+    "mux_select": "low",
+    "isr_channel": "D10",
+    "task_channel": "D11",
+    "isr_pulses": 32,
+    "task_pulses": 64,
+    "measurements": {
+      "isr_entry_to_task": {
+        "count": 32,
+        "min_us": 48.5,
+        "median_us": 48.583333333333336,
+        "max_us": 48.666666666666664
+      },
+      "isr_exit_to_task": {
+        "count": 32,
+        "min_us": 28.166666666666668,
+        "median_us": 28.25,
+        "max_us": 28.25
+      },
+      "isr_marker_width": {
+        "count": 32,
+        "min_us": 20.333333333333332,
+        "median_us": 20.333333333333332,
+        "max_us": 20.416666666666668
+      },
+      "tick_interval": {
+        "count": 31,
+        "min_us": 994.5,
+        "median_us": 999.0,
+        "max_us": 999.25
+      }
+    }
+  }
+]

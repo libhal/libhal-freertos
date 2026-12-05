@@ -37,6 +37,8 @@ Disabling semihosting selects the normal CRT, so startup does not need a
 debugger. The build produces `hardware_test` (ELF), `hardware_test.bin` and
 a linker map under `build/MinSizeRel` inside this directory. Its linker settings
 reserve 2 KiB for the main stack. Every task stack also budgets for TLS.
+Worker, tester, child and idle tasks all use statically allocated stacks and
+control blocks.
 
 ## Run over the serial bootloader
 
@@ -71,20 +73,78 @@ not flash firmware or overwrite existing captures.
 - 32 task-context wakeups and 32 software-pended NVIC IRQ wakeups per run.
   The IRQ observes Handler mode and the pending PendSV bit before returning.
 - Equal-priority tick preemption while both tasks verify their TLS values.
-- TLS initialization and deletion of a dynamic child task. The child does
+- TLS initialization and deletion of a static child task. The child does
   not construct a waiter; deleting tasks with live waiters remains unsupported.
 
-[Recorded results](results/2026-12-05/results.json) and the three UART captures
-describe exactly what ran. Assertion counts include spin-loop checks and are
-diagnostic, not a fixed pass criterion.
+[Logic-analyzer results](results/2026-12-05-logic-analyzer/results.json) record
+three simultaneous UART and digital captures of the static-task version.
+The [earlier UART-only results](results/2026-12-05/results.json) retain their
+original source hashes and used a dynamic child task. Assertion counts include
+spin-loop checks and are diagnostic, not a fixed pass criterion.
 
-All three captures were produced by the repository version of the harness.
-The results JSON records its source and image hashes, package revisions,
-and section sizes.
+## HALbord logic-analyzer captures
 
-The IRQ source is software-pending, not a peripheral input or external signal.
-Timing uses the MCU's clock and DWT; there was no independent clock or scope
-measurement. These results do not establish exception-runtime isolation,
-C++ TLS destructor support, cross-core behavior, or other Cortex-M ports.
-The separate [Clang exception-runtime issue](https://github.com/libhal/llvm-toolchain/issues/63)
-remains open.
+Close PulseView before using `sigrok-cli`. HALbord's onboard Cypress FX2 uses
+the `fx2lafw` driver. The harness duplicates markers across both mux banks:
+
+| Marker | GPIOs driven together | SW2 select low | SW2 select high |
+| --- | --- | --- | --- |
+| ISR | PA5 and PA8 | D10 (SCK1) | D0 (PWM0) |
+| Task | PA7 and PA1 | D11 (COPI1) | D1 (PWM1) |
+
+The supplied HALbord schematic and the
+[MicroMod P7 schematic](https://github.com/libhal/libhal-micromod/blob/main/datasheets/stm32f103-schematics/SCH_STM32F103-Micromod_P7.pdf)
+establish this routing. The mux selects B1 when low and B2 when high; see the
+[SN74CBTLV3257 datasheet](https://www.ti.com/lit/ds/symlink/sn74cbtlv3257.pdf).
+On the tested board, SW2's **primary** position produced the low-bank markers.
+These four pins are reserved by this test. USART1's PA9/PA10 console remains
+on the serial adapter; HALbord's TX1/RX1 nets are USART2 PA2/PA3.
+
+After the first PASS line, the task marker stays high around 32 ISR-marker
+edges separated by `vTaskDelay(1)`. This identifies the bank and measures
+31 tick-boundary intervals. Later, the task marker pulses after each of the
+64 waiter returns, alternating task-context and ISR notifications. Each ISR
+raises its marker after the compiler's entry prologue and lowers it before
+the exit epilogue. The receiving task raises its marker immediately after
+`block_for()` returns, before checking the result.
+
+```sh
+python3 -m pip install pyserial numpy
+sigrok-cli --driver fx2lafw --show
+python3 v2/hardware_test/stm32f103c8/run_logic.py \
+  --port <port> --driver fx2lafw:conn=<connection-from-show> \
+  --output-directory /tmp/freertos-logic-captures --runs 3
+python3 v2/hardware_test/stm32f103c8/analyze_logic.py \
+  /tmp/freertos-logic-captures
+```
+
+The acquisition script records all 16 channels at 12 MHz for two seconds,
+starts recording before resetting the MCU, and saves UART output separately.
+Both scripts refuse to overwrite their outputs. Analysis requires a unique
+calibration gate, 32 calibration edges, 32 ISR pulses and 64 task pulses,
+then matches every ISR to its corresponding task wakeup. It writes per-event
+sample positions to CSV and per-run timing summaries to JSON. Open the `.sr`
+files directly in PulseView to inspect the original waveforms.
+
+All three runs passed every UART test group. Across the three digital captures:
+
+| Measurement | Count | Minimum (µs) | Median (µs) | Maximum (µs) |
+| --- | ---: | ---: | ---: | ---: |
+| Tick-boundary marker interval | 93 | 994.50 | 999.17 | 999.50 |
+| ISR marker width | 96 | 20.33 | 20.33 | 20.42 |
+| ISR entry marker to resumed task marker | 96 | 48.50 | 48.58 | 48.67 |
+| ISR exit marker to resumed task marker | 96 | 28.17 | 28.25 | 28.25 |
+
+Sampling resolution is 83.33 ns. The FX2 clock is independent of the MCU but
+uncalibrated, so these measurements do not establish traceable absolute clock
+accuracy. Tick markers include task scheduling and GPIO-write latency. ISR
+measurements include instrumentation; entry-to-task includes notification,
+PendSV and waiter return, while exit-to-task also includes the ISR epilogue.
+These are measurements of this 8 MHz HSI test image, not worst-case latency
+guarantees or isolated PendSV costs.
+
+The IRQ source is NVIC software-pending. These results do not establish
+external-peripheral behavior, exception-runtime isolation, C++ TLS destructor
+support, cross-core behavior, or other Cortex-M ports. Exception-runtime work
+is tracked in [llvm-toolchain#63](https://github.com/libhal/llvm-toolchain/issues/63)
+and [libexcept#63](https://github.com/libhal/libexcept/issues/63).

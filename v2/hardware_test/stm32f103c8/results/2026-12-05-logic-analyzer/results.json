@@ -1,0 +1,125 @@
+{
+  "result": "PASS",
+  "recorded_date": "2026-12-05",
+  "target": {
+    "chip_id": "0x410",
+    "reported_family": "STM32F10x medium-density",
+    "flash_bytes": 65536,
+    "build_profile": "hal/mcu/stm32f103c8",
+    "application_clock": "8 MHz HSI",
+    "tick_hz": 1000
+  },
+  "compiler": "Arm LLVM 23.1.0",
+  "packages": {
+    "freertos": "10.6.0#3312474383a6e1197cf7a9a694f24589",
+    "libhal-freertos": "2.0.0-alpha.1#af942a398a1224f2b491d56be0fe6e7c",
+    "libhal": "5.0.0-alpha.30#89665ee2c39e3d92c4e2e8c7d6f84c0f",
+    "libhal-util": "6.0.0-alpha.17#ebad9a437f55c74cef8febd6b7694603"
+  },
+  "task_allocation": "All tasks, including child and idle, use static stacks and control blocks",
+  "verified": [
+    "Initialized and zero-initialized C/C++ native TLS, errno and 64-byte TLS alignment",
+    "Lazy function-local TLS initialization and distinct stable waiters for two FreeRTOS tasks",
+    "Notification latching, coalescing and clearing; indexes 0 and 2 preserved around waiter index 1",
+    "Finite timed waits and sleeps checked against scheduler ticks and DWT CPU cycles",
+    "Pending notification preserved across sleep",
+    "Notifier scope disarm, detach and stale-latch cleanup",
+    "32 task-context notifications and 32 real, software-pended NVIC IRQ notifications per run",
+    "PendSV request bit observed from all 32 notification ISRs per run, followed by receiving-task execution",
+    "Tick-driven preemption with preserved task-local values",
+    "Static child-task TLS initialization and deletion; child did not construct a waiter"
+  ],
+  "tls": {
+    "block_bytes": 256,
+    "alignment_bytes": 64
+  },
+  "analyzer": {
+    "driver": "fx2lafw",
+    "device": "Cypress FX2 with 16 channels",
+    "sigrok_cli": "0.7.2",
+    "libsigrok": "0.5.2",
+    "sample_rate_hz": 12000000,
+    "sample_period_ns": 83.33333333333333,
+    "capture_seconds_per_run": 2,
+    "clock_calibration": "uncalibrated",
+    "mux_select": "low (SW2 primary, identified from calibration markers)",
+    "isr_channel": "D10",
+    "task_channel": "D11"
+  },
+  "runs_detail": [
+    {
+      "checks": 4312,
+      "ticks": 232,
+      "isr": 32,
+      "isr_pendsv": 32
+    },
+    {
+      "checks": 4312,
+      "ticks": 232,
+      "isr": 32,
+      "isr_pendsv": 32
+    },
+    {
+      "checks": 4312,
+      "ticks": 232,
+      "isr": 32,
+      "isr_pendsv": 32
+    }
+  ],
+  "measurements": "measurements.json",
+  "firmware": {
+    "binary": "build/MinSizeRel/hardware_test.bin",
+    "bytes": 22248,
+    "sha256": "df39f95597259ebb666ffb60a19dc35530d706877552e64dc29456c6f4e44840"
+  },
+  "source_sha256": {
+    "main.cpp": "5078e6874cd4fb59e03882fcf28595fc18fef3aa43b919a21d3ba67ad4f11505",
+    "tls.c": "ce96edd35a498bb573622b30d97a8ef53f3f4c572a803fa358e61f3498b7d752",
+    "CMakeLists.txt": "a24bc7d9c881ecb7408ad1dab8fc8995587f264922600e34c6cd4dd4abf90e9e",
+    "conanfile.py": "be7f7bc3f0fd35a1e8b4753f217250fe17f22e343d3b04484e3724c463110b58",
+    "run_serial.py": "e0af17a4737fce8f0538faf9f1b610264f7d7833249e6e877c7b16824a38c3e7",
+    "run_logic.py": "4539d7439b7233af088f49df3dae967a323a56ede241cde9e6c475476dc3046e",
+    "analyze_logic.py": "2b23688c8c664129723921b82228a00781b5f8c4cd9f3444e34b75b090f0a0e4"
+  },
+  "sections_bytes": {
+    ".boot_flash": 68,
+    ".text": 16200,
+    ".except_ordered": 148,
+    ".except_unordered": 548,
+    ".rodata": 1184,
+    ".data": 8,
+    ".tdata": 8,
+    ".tbss": 149,
+    ".bss": 13264,
+    ".heap": 0,
+    ".stack": 2048
+  },
+  "scope_limits": [
+    "Independent digital timing with an uncalibrated FX2 clock; no traceable absolute accuracy claim",
+    "Tick markers include task scheduling and GPIO-write latency",
+    "ISR markers start after entry prologue and end before exit epilogue; task marker follows waiter return",
+    "Measured paths include instrumentation and are not worst-case latency guarantees",
+    "IRQ source is NVIC software-pending, not an external peripheral input",
+    "No exception-runtime isolation, TLS destructors, cross-core behavior or other Cortex-M ports tested"
+  ],
+  "validation": {
+    "cross_build": "PASS",
+    "image_write_and_readback": "PASS",
+    "simultaneous_uart_and_logic_runs": 3,
+    "uart_test_groups_per_run": 7,
+    "logic_marker_counts_and_order": "PASS"
+  },
+  "capture_sha256": {
+    "logic-run-1.csv": "a2e26c0360c39b7e9d0d9b92543d28b83b5f23f1f4f8fd0814823f2ba52ba810",
+    "logic-run-1.sr": "237f27cea0b677b6e5428b6c99d8125f012049f6ec0fc26c26aa404b7dde7dc0",
+    "logic-run-2.csv": "2f1de24fdb508f8f871f783580492558b24b420bb3018451bd1a10bf7bd6e9a5",
+    "logic-run-2.sr": "d2209be56cc647cbf0a29bc44511cea85e1f95b49acfb26af38bac099b78097b",
+    "logic-run-3.csv": "49f76515dc346538ee595a89a97cfa502a9a95f3d7ef1da51ee5b9a215d42cc0",
+    "logic-run-3.sr": "c470db664d8e955984029947cfbb174286f55186a71beaf2f863723b8492e767",
+    "measurements.json": "56ae1c4e84715c39921c94461ec3fa335e6f0b7bd12b96ee52655c437302aaa1",
+    "serial-run-1.log": "65e4f56a0586658126e34671bfcbcecd741c4a3761a23d9d647dad2dd6d64aa2",
+    "serial-run-2.log": "65e4f56a0586658126e34671bfcbcecd741c4a3761a23d9d647dad2dd6d64aa2",
+    "serial-run-3.log": "65e4f56a0586658126e34671bfcbcecd741c4a3761a23d9d647dad2dd6d64aa2"
+  },
+  "capture_normalization": "UART CRLF line endings normalized to LF; diagnostic lines otherwise unchanged"
+}

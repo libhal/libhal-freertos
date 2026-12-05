@@ -1,0 +1,10 @@
+FreeRTOS TLS/waiter hardware test: STM32F10x 64KiB, HSI 8MHz
+PASS TLS initialization/alignment and per-task waiter identity
+CAPTURE 32 tick-boundary marker edges
+PASS notification latch/coalescing/clear and slot isolation
+PASS finite timeouts and sleep preserving pending notifications
+PASS notifier scope disarm/detach and stale-latch cleanup
+PASS 32 task wakeups and 32 ISR wakeups with PendSV requests
+PASS tick-driven preemption preserving C/C++ TLS and errno
+PASS static task TLS initialization and deletion
+RESULT PASS checks=0x000010D8 ticks=0x000000E8 isr=0x00000020 isr_pendsv=0x00000020

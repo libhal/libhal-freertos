@@ -33,7 +33,7 @@ struct rcc_registers
 };
 struct gpio_registers
 {
-  std::uint32_t volatile CRL, CRH;
+  std::uint32_t volatile CRL, CRH, IDR, ODR, BSRR, BRR;
 };
 struct uart_registers
 {
@@ -72,6 +72,8 @@ struct nvic_registers
 static_assert(std::is_standard_layout_v<rcc_registers>);
 static_assert(offsetof(rcc_registers, APB2ENR) == 0x18);
 static_assert(offsetof(gpio_registers, CRH) == 0x4);
+static_assert(offsetof(gpio_registers, BSRR) == 0x10);
+static_assert(offsetof(gpio_registers, BRR) == 0x14);
 static_assert(offsetof(uart_registers, BRR) == 0x8);
 static_assert(offsetof(uart_registers, CR1) == 0xC);
 static_assert(offsetof(systick_registers, VAL) == 0x8);
@@ -87,6 +89,10 @@ constexpr std::uintptr_t rcc_base = 0x4002'1000;
 auto* const rcc = reinterpret_cast<rcc_registers*>(rcc_base);
 constexpr std::uintptr_t gpioa_base = 0x4001'0800;
 auto* const gpioa = reinterpret_cast<gpio_registers*>(gpioa_base);
+// HALbord routes PA5/PA7 to D10/D11 in the low bank, and PA8/PA1 to
+// D0/D1 in the high bank. Duplicate the markers to identify the selected bank.
+constexpr std::uint32_t isr_marker = 0x0120;   // PA5 and PA8
+constexpr std::uint32_t task_marker = 0x0082;  // PA1 and PA7
 constexpr std::uintptr_t uart_base = 0x4001'3800;
 auto* const uart = reinterpret_cast<uart_registers*>(uart_base);
 constexpr std::uintptr_t scb_base = 0xE000'ED04;
@@ -104,6 +110,8 @@ constexpr std::uint32_t cpu_hz = 8'000'000;
 constexpr unsigned stack_words = 1024;
 StackType_t task_stacks[2][stack_words];
 StaticTask_t task_controls[2];
+StackType_t child_stack[512];
+StaticTask_t child_control;
 TaskHandle_t worker_handle;
 hal::blocking_waiter* worker_waiter;
 hal::notifier completion;
@@ -175,6 +183,10 @@ void configure_board()
   }
   rcc->CFGR = rcc->CFGR & ~0x3FF0U;
   rcc->APB2ENR = rcc->APB2ENR | 0x4004U;
+  gpioa->BRR = isr_marker | task_marker;
+  // Marker outputs: PA1, PA5, PA7 and PA8, push-pull at 2 MHz.
+  gpioa->CRL = (gpioa->CRL & ~0xF0F0'00F0U) | 0x2020'0020U;
+  gpioa->CRH = (gpioa->CRH & ~0xFU) | 0x2U;
   // USART1 PA9 alternate-function output, PA10 floating input.
   gpioa->CRH = (gpioa->CRH & ~0xFF0U) | 0x4B0U;
   uart->BRR = (cpu_hz + 57600U) / 115200U;
@@ -283,6 +295,21 @@ void tester(void*)
   check(&hal::current_waiter() == saved_waiter);
   send("PASS TLS initialization/alignment and per-task waiter identity\r\n");
 
+  // A long task-marker gate identifies this calibration phase in the capture.
+  // Each edge is generated after one vTaskDelay(1), using the real tick path.
+  send("CAPTURE 32 tick-boundary marker edges\r\n");
+  gpioa->BSRR = task_marker;
+  vTaskDelay(1);
+  for (unsigned index = 0; index < 32; ++index) {
+    if ((index % 2U) == 0U) {
+      gpioa->BSRR = isr_marker;
+    } else {
+      gpioa->BRR = isr_marker;
+    }
+    vTaskDelay(1);
+  }
+  gpioa->BRR = isr_marker | task_marker;
+
   stage = 2;
   xTaskNotifyIndexed(
     xTaskGetCurrentTaskHandle(), 0, 42, eSetValueWithOverwrite);
@@ -339,9 +366,13 @@ void tester(void*)
   for (unsigned index = 0; index < 64; ++index) {
     hal::notifier::scope operation(completion, hal::notifier::no_disarm{});
     command_worker((index % 2U) + 1U);
-    check(operation.block_for(20ms));
+    auto const notified = operation.block_for(20ms);
+    // The task edge includes waiter return overhead, before result checks.
+    gpioa->BSRR = task_marker;
+    check(notified);
     verify_tls(1);
     check(&hal::current_waiter() == saved_waiter);
+    gpioa->BRR = task_marker;
   }
   nvic->ICER[0] = 1U;
   check(isr_count == 32);
@@ -360,11 +391,13 @@ void tester(void*)
   send("PASS tick-driven preemption preserving C/C++ TLS and errno\r\n");
 
   stage = 7;
-  check(xTaskCreate(child, "tlschild", 512, nullptr, 3, nullptr) == pdPASS);
+  check(xTaskCreateStatic(
+          child, "tlschild", 512, nullptr, 3, child_stack, &child_control) !=
+        nullptr);
   vTaskDelay(3);
   check(child_finished == 1);
   verify_tls(1);
-  send("PASS dynamic task TLS initialization and deletion\r\n");
+  send("PASS static task TLS initialization and deletion\r\n");
 
   stage = 8;
   send("RESULT PASS checks=");
@@ -397,6 +430,8 @@ extern "C"
 
   void hardware_irq()
   {
+    // The entry edge follows the compiler-generated ISR prologue.
+    gpioa->BSRR = isr_marker;
     std::uint32_t ipsr;
     __asm volatile("mrs %0, ipsr" : "=r"(ipsr));
     check(ipsr == 16);
@@ -405,6 +440,8 @@ extern "C"
     if ((scb->ICSR & 0x10000000U) != 0U) {
       isr_yields = isr_yields + 1U;
     }
+    // The exit edge precedes the ISR epilogue and exception return.
+    gpioa->BRR = isr_marker;
   }
 
   using vector = void (*)();
