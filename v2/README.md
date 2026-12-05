@@ -27,9 +27,10 @@ legacy emutls shim. FreeRTOS TLS pointer slots alone do not provide C++ TLS.
 
 The kernel must be built with `configUSE_PICOLIBC_TLS=True`; the recipe rejects
 baremetal builds without it. The updated `freertos/10.6.0` package enables this
-by default for the standard Clang/picolibc toolchain. The standard GCC/newlib
-toolchain does not provide this runtime. FreeRTOS initializes each task's TLS
-and switches it with the task context; no application TLS shim is required.
+by default for both compilers. GCC uses the existing `prebuilt-picolibc`
+dependency; use `hal/tc/gcc-15`, whose picolibc build enables native TLS.
+Clang 23 includes picolibc in its toolchain. FreeRTOS initializes each task's
+TLS and switches it with the task context; no application TLS shim is required.
 
 Picolibc stores TLS inside each task's stack allocation. Size every stack,
 including the idle and timer tasks, for the complete application's TLS image,
