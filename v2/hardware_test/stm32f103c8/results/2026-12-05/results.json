@@ -1,0 +1,110 @@
+{
+  "result": "PASS",
+  "target": {
+    "chip_id": "0x410",
+    "reported_family": "STM32F10x medium-density",
+    "flash_bytes": 65536,
+    "build_profile": "hal/mcu/stm32f103c8",
+    "application_clock": "8 MHz HSI",
+    "tick_hz": 1000
+  },
+  "compiler": "Arm LLVM 23.1.0",
+  "packages": {
+    "freertos": "10.6.0#3312474383a6e1197cf7a9a694f24589",
+    "libhal-freertos": "2.0.0-alpha.1#af942a398a1224f2b491d56be0fe6e7c",
+    "libhal": "5.0.0-alpha.30#89665ee2c39e3d92c4e2e8c7d6f84c0f",
+    "libhal-util": "6.0.0-alpha.17#ebad9a437f55c74cef8febd6b7694603"
+  },
+  "runs": 3,
+  "checks_reported_per_run": 4311,
+  "verified": [
+    "Initialized and zero-initialized C/C++ native TLS, errno and 64-byte TLS alignment",
+    "Lazy function-local TLS initialization and distinct stable waiters for two FreeRTOS tasks",
+    "Notification latching, coalescing and clearing; indexes 0 and 2 preserved around waiter index 1",
+    "Finite timed waits and sleeps checked against scheduler ticks and DWT CPU cycles",
+    "Pending notification preserved across sleep",
+    "Notifier scope disarm, detach and stale-latch cleanup",
+    "32 task-context notifications and 32 real, software-pended NVIC IRQ notifications per run",
+    "PendSV request bit observed from all 32 notification ISRs per run, followed by receiving-task execution",
+    "Tick-driven preemption with preserved task-local values",
+    "Dynamic child-task TLS initialization and deletion; child did not construct a waiter"
+  ],
+  "tls": {
+    "block_bytes": 256,
+    "alignment_bytes": 64
+  },
+  "firmware": {
+    "binary": "build/MinSizeRel/hardware_test.bin",
+    "bytes": 22608,
+    "sha256": "2e1f6359bbec486f64c8a0eac105422993ac0b27aaaf7d41f60abaea3d1e01ca"
+  },
+  "original_firmware": {
+    "bytes": 65536,
+    "restored": true,
+    "full_image_readback_verification": "PASS",
+    "backup_provenance": "Integrity-checked full backup from the initial validation, restored to the same device after the PR rerun"
+  },
+  "logs": [
+    "serial-run-1.log",
+    "serial-run-2.log",
+    "serial-run-3.log"
+  ],
+  "scope_limits": [
+    "ISR source was NVIC software-pending, not an external peripheral or wire input",
+    "No scope or independent absolute clock measurement",
+    "No C++ exception isolation or TLS destructor support claimed"
+  ],
+  "exception_runtime_tracking": "https://github.com/libhal/llvm-toolchain/issues/63",
+  "recorded_date": "2026-12-05",
+  "source_sha256": {
+    "main.cpp": "c4d976617e0e57d485616f8fb2ba18d0320720675e9c8e2d415b938b58da9ec3",
+    "tls.c": "ce96edd35a498bb573622b30d97a8ef53f3f4c572a803fa358e61f3498b7d752",
+    "conanfile.py": "be7f7bc3f0fd35a1e8b4753f217250fe17f22e343d3b04484e3724c463110b58",
+    "CMakeLists.txt": "a24bc7d9c881ecb7408ad1dab8fc8995587f264922600e34c6cd4dd4abf90e9e",
+    "run_serial.py": "e0af17a4737fce8f0538faf9f1b610264f7d7833249e6e877c7b16824a38c3e7"
+  },
+  "validation": {
+    "cross_build": "PASS",
+    "on_board_runs": "PASS",
+    "image_write_and_readback": "PASS"
+  },
+  "sections_bytes": {
+    "boot_flash": 68,
+    "text": 16600,
+    "unwind_extab": 148,
+    "unwind_exidx": 548,
+    "rodata": 1144,
+    "data": 16,
+    "tdata": 8,
+    "tbss": 149,
+    "bss": 11104,
+    "main_stack": 2048
+  },
+  "functions_bytes": {
+    "main": 172,
+    "tester": 2068,
+    "worker": 460,
+    "child": 404
+  },
+  "runs_detail": [
+    {
+      "checks": 4311,
+      "ticks": 199,
+      "isr": 32,
+      "isr_pendsv": 32
+    },
+    {
+      "checks": 4311,
+      "ticks": 199,
+      "isr": 32,
+      "isr_pendsv": 32
+    },
+    {
+      "checks": 4311,
+      "ticks": 199,
+      "isr": 32,
+      "isr_pendsv": 32
+    }
+  ],
+  "capture_normalization": "UART CRLF line endings normalized to LF; diagnostic lines otherwise unchanged"
+}
