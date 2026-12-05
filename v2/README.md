@@ -37,8 +37,8 @@ including the idle and timer tasks, for the complete application's TLS image,
 alignment padding, and ordinary stack use. Task deletion does not invoke C++
 TLS destructors; the waiter provider's task-lifetime restriction still applies.
 
-Physical hardware verification is still pending; see
-[the validation tracking issue](https://github.com/libhal/libhal-freertos/issues/22).
+The [STM32F103C8 hardware test](hardware_test/stm32f103c8/README.md) includes
+the recorded on-board TLS and waiter validation results.
 Native tests use the host's working TLS runtime, and the cross-built consumer
 verifies compilation and linking. The kernel's QEMU test exercises actual
 task switches with native C/C++ TLS; it does not validate a particular board.
@@ -75,4 +75,5 @@ conan build v2 -pr:h hal/tc/llvm-23 -pr:h hal/bare/cortex-m3 \
   -s:h build_type=MinSizeRel --build=missing
 ```
 
-Hardware verification with an application-owned tick source remains necessary.
+See the hardware test for its application-owned tick source, reproduction
+commands, captured results, and limits. Other boards still need validation.
