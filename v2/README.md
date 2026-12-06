@@ -66,6 +66,14 @@ table of measured TLS, global-variable and waiter-lookup costs on a 72 MHz
 STM32F103C8. The [full benchmarks](hardware_test/stm32f103c8/tls_benchmark/README.md)
 include build settings, first-use costs, raw captures and reproduction steps.
 
+## Demo
+
+The [v2 STM32F103C8 demo](demos/README.md) uses static FreeRTOS tasks, the
+thread-local waiter provider, and libhal timer interrupts. One task sleeps and
+blinks while another wakes through an ISR notification. Its platform owns the
+scheduler tick setup and uses the ARM MCU interrupt-priority API.
+The [v1 demos](../v1/demos) remain with the legacy integration.
+
 ## Verification
 
 Native builds use a fake FreeRTOS API and execute behavioral tests against the
