@@ -1,4 +1,4 @@
-# Copyright 2024 - 2025 Khalil Estell and the libhal contributors
+# Copyright 2024 - 2026 Khalil Estell and the libhal contributors
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -12,7 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from pathlib import Path
+
 from conan import ConanFile
+from conan.tools.files import copy
 
 required_conan_version = ">=2.0.14"
 
@@ -35,6 +38,10 @@ class libhal_freertos_conan(ConanFile):
     default_options = {
         "freertos_version": "10.6.0",
     }
+
+    def export_sources(self):
+        copy(self, "LICENSE", src=str(Path(self.recipe_folder).parent),
+             dst=self.export_sources_folder)
 
     def requirements(self):
         bootstrap = self.python_requires["libhal-bootstrap"]

@@ -1,4 +1,4 @@
-name: 🚀 Deploy
+name: 🚀 v1 Deploy
 
 on:
   workflow_dispatch:
@@ -9,6 +9,7 @@ jobs:
   cortex-m0:
     uses: libhal/ci/.github/workflows/deploy.yml@5.x.y
     with:
+      dir: v1
       library: libhal-freertos
       repo: ${{ github.repository }}
       version: ${{ github.ref_name }}
@@ -21,6 +22,7 @@ jobs:
   cortex-m0plus:
     uses: libhal/ci/.github/workflows/deploy.yml@5.x.y
     with:
+      dir: v1
       library: libhal-freertos
       repo: ${{ github.repository }}
       version: ${{ github.ref_name }}
@@ -33,6 +35,7 @@ jobs:
   cortex-m3:
     uses: libhal/ci/.github/workflows/deploy.yml@5.x.y
     with:
+      dir: v1
       library: libhal-freertos
       repo: ${{ github.repository }}
       version: ${{ github.ref_name }}
@@ -45,6 +48,7 @@ jobs:
   cortex-m4:
     uses: libhal/ci/.github/workflows/deploy.yml@5.x.y
     with:
+      dir: v1
       library: libhal-freertos
       repo: ${{ github.repository }}
       version: ${{ github.ref_name }}
@@ -57,6 +61,7 @@ jobs:
   cortex-m4f:
     uses: libhal/ci/.github/workflows/deploy.yml@5.x.y
     with:
+      dir: v1
       library: libhal-freertos
       repo: ${{ github.repository }}
       version: ${{ github.ref_name }}
