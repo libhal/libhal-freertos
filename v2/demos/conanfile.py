@@ -31,8 +31,10 @@ class Demos(ConanFile):
         # The v5 ecosystem is currently published as alpha releases.
         self.requires("libhal/[>=5.0.0-alpha.30 <6, include_prerelease]")
         self.requires("libhal-util/[>=6.0.0-alpha.17 <7, include_prerelease]")
-        # The interrupt-priority API is not yet published; build ARM MCU v2 first.
-        self.requires("libhal-arm-mcu/latest")
+        # alpha.6 adds hal::cortex_m::interrupt_priority() and the usart
+        # constructor that takes the receive buffer.
+        self.requires(
+            "libhal-arm-mcu/[>=2.0.0-alpha.6 <3, include_prerelease]")
         # The v2 provider is merged but not published; build its source first.
         self.requires(
             "libhal-freertos/latest",

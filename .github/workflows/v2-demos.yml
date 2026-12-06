@@ -49,17 +49,6 @@ jobs:
           conan profile detect
           conan config install https://github.com/libhal/conan-config2.git
           conan hal setup
-      - name: Check out the ARM MCU interrupt-priority API
-        uses: actions/checkout@v4
-        with:
-          repository: libhal/libhal-arm-mcu
-          ref: 4bed69a1c4691967d1bbfeebe20dd0b872b34ad7
-          path: build/libhal-arm-mcu
-      - name: Build ARM MCU v2 for the demo
-        run: >-
-          conan create build/libhal-arm-mcu/v2 --version=latest --build=missing
-          --build="libhal-arm-mcu/*"
-          -pr:h hal/tc/${{ matrix.compiler }} -pr:h hal/mcu/stm32f103c8
       - name: Build the v2 waiter provider
         run: >-
           conan create v2 --version=latest --build=missing --build="libhal-freertos/*"

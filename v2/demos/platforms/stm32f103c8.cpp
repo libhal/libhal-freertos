@@ -52,10 +52,10 @@ hal::static_ref<hal::steady_clock> clock()
 
 hal::static_ref<hal::serial> console()
 {
-  static hal::stm32f1::usart usart(hal::stm32f1::peripheral::usart1);
   static std::array<hal::byte, 128> receive_buffer{};
-  static auto serial = usart.acquire_serial(receive_buffer);
-  return serial;
+  static hal::stm32f1::usart usart1(hal::stm32f1::peripheral::usart1,
+                                    receive_buffer);
+  return usart1;
 }
 
 hal::static_ref<hal::timed_interrupt> timer()
@@ -75,7 +75,7 @@ void initialize_platform()
                           hal::stm32f1::irq::dma1_channel4,
                           hal::stm32f1::irq::dma1_channel5 }) {
     hal::cortex_m::interrupt_priority(
-      irq, { .priority = configMAX_SYSCALL_INTERRUPT_PRIORITY });
+      irq, { .priority = configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY });
   }
   hal::cortex_m::enable_interrupt(hal::cortex_m::irq::software_call,
                                   SVC_Handler);

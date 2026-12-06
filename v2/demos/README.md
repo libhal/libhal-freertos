@@ -7,16 +7,13 @@ frequency setting.
 
 ## Build
 
-Build the ARM MCU v2 library from the [interrupt-priority API PR](https://github.com/libhal/libhal-arm-mcu/pull/301) and this
-repository's v2 waiter provider as local `latest` packages. The core and utility
-v5 dependencies are published alpha releases. Run these commands from this
-repository's root, with a sibling `libhal-arm-mcu` checkout:
+Build this repository's v2 waiter provider as a local `latest` package. Every
+other dependency, including ARM MCU v2, is a published alpha release. Run these
+commands from this repository's root:
 
 ```sh
 conan config install https://github.com/libhal/conan-config2.git
 conan hal setup
-conan create ../libhal-arm-mcu/v2 --version=latest --build=missing \
-  -pr:h hal/tc/llvm-23 -pr:h hal/mcu/stm32f103c8
 conan create v2 --version=latest --build=missing \
   -pr:h hal/tc/llvm-23 -pr:h hal/mcu/stm32f103c8 \
   -o freertos_version=11.3.3
