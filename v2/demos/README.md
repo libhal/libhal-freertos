@@ -59,3 +59,10 @@ non-tickless idle behavior.
 The v1 demos, including LPC4078, remain in [`../../v1/demos`](../../v1/demos).
 LPC40 drivers have not yet been ported to ARM MCU v2; STM32F103C8 is the currently
 supported v2 example.
+
+## Recorded hardware validation
+
+The [STM32F103C8 validation results](results/2026-12-06/README.md) cover three
+startups and a 60-second continuous run of the merged v2 demo with kernel
+11.3.3 and ARM MCU 2.0.0-alpha.6. The logs record timer ISR notifications and
+continued progress of both static tasks, with no failure reports.
