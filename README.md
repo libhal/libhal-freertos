@@ -10,14 +10,14 @@ FreeRTOS utilities for developers using libhal.
 The libhal v5 waiter integration is developed under [`v2/`](v2/README.md).
 The legacy libhal v4 integration is kept under [`v1/`](v1/README.md).
 
-> [!INFO]
-> The versions of this project are not associated with FreeRTOS. This package
-> will aim to support the latest version of FreeRTOS that is provided by the
-> `libhal/freertos` package.
+> [!NOTE]
+> `libhal-freertos` is versioned independently of the FreeRTOS kernel.
+> The kernel is supplied by the [`freertos` Conan package](https://github.com/libhal/freertos).
 >
-> If we determine that there is demand for specific version of FreeRTOS and not
-> just the latest, then we may consider a change in version control. What that
-> looks like is not well defined currently.
+> In v2, the `freertos_version` Conan option selects the kernel release.
+> Choose a release available from that package and compatible with this
+> integration. See the [v2 documentation](v2/README.md) for the default version
+> and runtime requirements.
 
 ## TLS support
 
