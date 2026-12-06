@@ -12,14 +12,26 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-name: ✅ CI
+name: ✅ v1 CI
 
 on:
   workflow_dispatch:
   pull_request:
+    paths:
+      - "v1/**"
+      - ".github/workflows/ci.yml"
+      - ".clang-format"
+      - ".clang-tidy"
+      - "LICENSE"
   push:
     branches:
       - main
+    paths:
+      - "v1/**"
+      - ".github/workflows/ci.yml"
+      - ".clang-format"
+      - ".clang-tidy"
+      - "LICENSE"
   schedule:
     - cron: "0 12 * * 0"
 
@@ -27,6 +39,7 @@ jobs:
   lint:
     uses: libhal/ci/.github/workflows/lint.yml@5.x.y
     with:
+      dir: v1
       library: ${{ github.event.repository.name }}
       source_dir: "src/"
       repo: ${{ github.repository }}
@@ -35,6 +48,7 @@ jobs:
   docs:
     uses: libhal/ci/.github/workflows/docs.yml@5.x.y
     with:
+      dir: v1
       library: ${{ github.event.repository.name }}
       source_dir: "src/"
       repo: ${{ github.repository }}
@@ -43,6 +57,7 @@ jobs:
   cortex-m0:
     uses: libhal/ci/.github/workflows/deploy.yml@5.x.y
     with:
+      dir: v1
       compiler: gcc
       compiler_version: 12.3
       compiler_package: arm-gnu-toolchain
@@ -53,6 +68,7 @@ jobs:
   cortex-m0plus:
     uses: libhal/ci/.github/workflows/deploy.yml@5.x.y
     with:
+      dir: v1
       compiler: gcc
       compiler_version: 12.3
       compiler_package: arm-gnu-toolchain
@@ -63,6 +79,7 @@ jobs:
   cortex-m3:
     uses: libhal/ci/.github/workflows/deploy.yml@5.x.y
     with:
+      dir: v1
       compiler: gcc
       compiler_version: 12.3
       compiler_package: arm-gnu-toolchain
@@ -73,6 +90,7 @@ jobs:
   cortex-m4:
     uses: libhal/ci/.github/workflows/deploy.yml@5.x.y
     with:
+      dir: v1
       compiler: gcc
       compiler_version: 12.3
       compiler_package: arm-gnu-toolchain
@@ -83,6 +101,7 @@ jobs:
   cortex-m4f:
     uses: libhal/ci/.github/workflows/deploy.yml@5.x.y
     with:
+      dir: v1
       compiler: gcc
       compiler_version: 12.3
       compiler_package: arm-gnu-toolchain
@@ -93,6 +112,7 @@ jobs:
   demo_check_stm32f103c8:
     uses: libhal/ci/.github/workflows/demo_builder.yml@5.x.y
     with:
+      dir: v1
       compiler_profile_url: https://github.com/libhal/arm-gnu-toolchain.git
       compiler_profile: v1/arm-gcc-12.3
       platform_profile_url: https://github.com/libhal/libhal-arm-mcu.git
@@ -102,6 +122,7 @@ jobs:
   demo_check_stm32f103re:
     uses: libhal/ci/.github/workflows/demo_builder.yml@5.x.y
     with:
+      dir: v1
       compiler_profile_url: https://github.com/libhal/arm-gnu-toolchain.git
       compiler_profile: v1/arm-gcc-12.3
       platform_profile_url: https://github.com/libhal/libhal-arm-mcu.git
@@ -111,6 +132,7 @@ jobs:
   demo_check_lpc4078:
     uses: libhal/ci/.github/workflows/demo_builder.yml@5.x.y
     with:
+      dir: v1
       compiler_profile_url: https://github.com/libhal/arm-gnu-toolchain.git
       compiler_profile: v1/arm-gcc-12.3
       platform_profile_url: https://github.com/libhal/libhal-arm-mcu.git

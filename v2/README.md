@@ -1,8 +1,8 @@
 # libhal-freertos v2
 
 The libhal v5 waiter provider, currently supported with LLVM/Clang. GCC support
-is deferred. The repository root remains the legacy v1
-implementation; this version does not build its unfinished task/TLS wrapper.
+is deferred. The [legacy v1 integration](../v1/README.md) is kept separately;
+this version does not build its unfinished task/TLS wrapper.
 
 Call `hal::freertos::install_waiter_provider()` before starting the scheduler.
 Each task's first call to `hal::current_waiter()` constructs its waiter in
