@@ -59,6 +59,13 @@ timeouts poll without waiting. Sleep does not consume pending notifications.
 Conversion uses `hal::cycles_per()`, including its saturation for extremely
 large durations.
 
+## Performance
+
+See the [performance snapshot](../README.md#performance-snapshot) for a short
+table of measured TLS, global-variable and waiter-lookup costs on a 72 MHz
+STM32F103C8. The [full benchmarks](hardware_test/stm32f103c8/tls_benchmark/README.md)
+include build settings, first-use costs, raw captures and reproduction steps.
+
 ## Verification
 
 Native builds use a fake FreeRTOS API and execute behavioral tests against the
