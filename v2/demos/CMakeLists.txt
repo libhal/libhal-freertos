@@ -1,0 +1,43 @@
+# Copyright 2026 Khalil Estell and the libhal contributors
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+cmake_minimum_required(VERSION 4.5)
+project(freertos_demos LANGUAGES CXX)
+
+find_package(LibhalCMakeUtil REQUIRED)
+find_package(libhal REQUIRED)
+find_package(libhal-util REQUIRED)
+find_package(libhal-arm-mcu REQUIRED)
+find_package(libhal-freertos REQUIRED)
+find_package(freertos CONFIG REQUIRED)
+
+libhal_project_init()
+
+add_executable(freertos_demo)
+target_sources(freertos_demo PRIVATE
+    FILE_SET CXX_MODULES FILES resource_list.cppm
+)
+target_sources(freertos_demo PRIVATE
+    main.cpp
+    platforms/stm32f103c8.cpp
+    applications/freertos.cpp
+)
+target_compile_features(freertos_demo PRIVATE cxx_std_23)
+target_link_libraries(freertos_demo PRIVATE
+    libhal::libhal libhal::util libhal::arm-mcu libhal::freertos freertos
+)
+libhal_apply_compile_options(freertos_demo)
+libhal_create_hex_file_from(freertos_demo)
+libhal_create_binary_file_from(freertos_demo)
+libhal_print_size_of(freertos_demo)
