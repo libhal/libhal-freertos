@@ -1,0 +1,553 @@
+08001ba0 <(anonymous namespace)::measure_calls(unsigned int (*)(unsigned int volatile*, unsigned int), unsigned int, unsigned int volatile*, unsigned int)>:
+ 8001ba0: e92d 4ff0    	push.w	{r4, r5, r6, r7, r8, r9, r10, r11, lr}
+ 8001ba4: b081         	sub	sp, #0x4
+ 8001ba6: 460f         	mov	r7, r1
+ 8001ba8: f241 0104    	movw	r1, #0x1004
+ 8001bac: f2ce 0100    	movt	r1, #0xe000
+ 8001bb0: f3ef 8910    	mrs	r9, primask
+ 8001bb4: b672         	cpsid i
+ 8001bb6: f3bf 8f4f    	dsb	sy
+ 8001bba: f3bf 8f6f    	isb	sy
+ 8001bbe: f8d1 b000    	ldr.w	r11, [r1]
+ 8001bc2: 4680         	mov	r8, r0
+ 8001bc4: b15a         	cbz	r2, 0x8001bde <(anonymous namespace)::measure_calls(unsigned int (*)(unsigned int volatile*, unsigned int), unsigned int, unsigned int volatile*, unsigned int)+0x3e> @ imm = #0x16
+ 8001bc6: 9c0a         	ldr	r4, [sp, #0x28]
+ 8001bc8: 461d         	mov	r5, r3
+ 8001bca: 4616         	mov	r6, r2
+ 8001bcc: f04f 0a00    	mov.w	r10, #0x0
+ 8001bd0: 4628         	mov	r0, r5
+ 8001bd2: 4621         	mov	r1, r4
+ 8001bd4: 47b8         	blx	r7
+ 8001bd6: 3e01         	subs	r6, #0x1
+ 8001bd8: 4482         	add	r10, r0
+ 8001bda: d1f9         	bne	0x8001bd0 <(anonymous namespace)::measure_calls(unsigned int (*)(unsigned int volatile*, unsigned int), unsigned int, unsigned int volatile*, unsigned int)+0x30> @ imm = #-0xe
+ 8001bdc: e001         	b	0x8001be2 <(anonymous namespace)::measure_calls(unsigned int (*)(unsigned int volatile*, unsigned int), unsigned int, unsigned int volatile*, unsigned int)+0x42> @ imm = #0x2
+ 8001bde: f04f 0a00    	mov.w	r10, #0x0
+ 8001be2: f241 0004    	movw	r0, #0x1004
+ 8001be6: f3bf 8f4f    	dsb	sy
+ 8001bea: f3bf 8f6f    	isb	sy
+ 8001bee: f2ce 0000    	movt	r0, #0xe000
+ 8001bf2: 6800         	ldr	r0, [r0]
+ 8001bf4: f389 8810    	msr	primask, r9
+ 8001bf8: eba0 000b    	sub.w	r0, r0, r11
+ 8001bfc: e9c8 0a00    	strd	r0, r10, [r8]
+ 8001c00: b001         	add	sp, #0x4
+ 8001c02: e8bd 8ff0    	pop.w	{r4, r5, r6, r7, r8, r9, r10, r11, pc}
+
+08001c06 <(anonymous namespace)::measure_batch(unsigned int (*)(unsigned int, unsigned int volatile*, unsigned int), unsigned int, unsigned int volatile*, unsigned int)>:
+ 8001c06: b5f0         	push	{r4, r5, r6, r7, lr}
+ 8001c08: b081         	sub	sp, #0x4
+ 8001c0a: f241 0604    	movw	r6, #0x1004
+ 8001c0e: 469e         	mov	lr, r3
+ 8001c10: 4613         	mov	r3, r2
+ 8001c12: 9a06         	ldr	r2, [sp, #0x18]
+ 8001c14: f3ef 8510    	mrs	r5, primask
+ 8001c18: b672         	cpsid i
+ 8001c1a: f3bf 8f4f    	dsb	sy
+ 8001c1e: f3bf 8f6f    	isb	sy
+ 8001c22: f2ce 0600    	movt	r6, #0xe000
+ 8001c26: 468c         	mov	r12, r1
+ 8001c28: 6837         	ldr	r7, [r6]
+ 8001c2a: 4604         	mov	r4, r0
+ 8001c2c: 4618         	mov	r0, r3
+ 8001c2e: 4671         	mov	r1, lr
+ 8001c30: 47e0         	blx	r12
+ 8001c32: f3bf 8f4f    	dsb	sy
+ 8001c36: f3bf 8f6f    	isb	sy
+ 8001c3a: 6831         	ldr	r1, [r6]
+ 8001c3c: f385 8810    	msr	primask, r5
+ 8001c40: 1bc9         	subs	r1, r1, r7
+ 8001c42: e9c4 1000    	strd	r1, r0, [r4]
+ 8001c46: b001         	add	sp, #0x4
+ 8001c48: bdf0         	pop	{r4, r5, r6, r7, pc}
+
+08001c50 <benchmark::prepare(unsigned int)>:
+ 8001c50: b580         	push	{r7, lr}
+ 8001c52: f642 129c    	movw	r2, #0x299c
+ 8001c56: 4601         	mov	r1, r0
+ 8001c58: 3064         	adds	r0, #0x64
+ 8001c5a: f2c2 0200    	movt	r2, #0x2000
+ 8001c5e: 4b04         	ldr	r3, [pc, #0x10]         @ 0x8001c70 <benchmark::prepare(unsigned int)+0x20>
+ 8001c60: 6010         	str	r0, [r2]
+ 8001c62: f000 ff5d    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xeba
+ 8001c66: 4a03         	ldr	r2, [pc, #0xc]          @ 0x8001c74 <benchmark::prepare(unsigned int)+0x24>
+ 8001c68: 50c1         	str	r1, [r0, r3]
+ 8001c6a: 5081         	str	r1, [r0, r2]
+ 8001c6c: bd80         	pop	{r7, pc}
+ 8001c6e: bf00         	nop
+ 8001c70: 08 00 00 00  	.word	0x00000008
+ 8001c74: 0c 00 00 00  	.word	0x0000000c
+
+08001c78 <benchmark::reset(unsigned int)>:
+ 8001c78: b5b0         	push	{r4, r5, r7, lr}
+ 8001c7a: 4604         	mov	r4, r0
+ 8001c7c: f240 0000    	movw	r0, #0x0
+ 8001c80: f2c2 0000    	movt	r0, #0x2000
+ 8001c84: 2107         	movs	r1, #0x7
+ 8001c86: 6001         	str	r1, [r0]
+ 8001c88: f240 0004    	movw	r0, #0x4
+ 8001c8c: f2c2 0000    	movt	r0, #0x2000
+ 8001c90: 4a0e         	ldr	r2, [pc, #0x38]         @ 0x8001ccc <benchmark::reset(unsigned int)+0x54>
+ 8001c92: 6001         	str	r1, [r0]
+ 8001c94: f000 ff44    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xe88
+ 8001c98: 490d         	ldr	r1, [pc, #0x34]         @ 0x8001cd0 <benchmark::reset(unsigned int)+0x58>
+ 8001c9a: 4d0e         	ldr	r5, [pc, #0x38]         @ 0x8001cd4 <benchmark::reset(unsigned int)+0x5c>
+ 8001c9c: 5084         	str	r4, [r0, r2]
+ 8001c9e: 5044         	str	r4, [r0, r1]
+ 8001ca0: 5d40         	ldrb	r0, [r0, r5]
+ 8001ca2: 2801         	cmp	r0, #0x1
+ 8001ca4: d107         	bne	0x8001cb6 <benchmark::reset(unsigned int)+0x3e> @ imm = #0xe
+ 8001ca6: 490c         	ldr	r1, [pc, #0x30]         @ 0x8001cd8 <benchmark::reset(unsigned int)+0x60>
+ 8001ca8: f000 ff3a    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xe74
+ 8001cac: 1842         	adds	r2, r0, r1
+ 8001cae: f104 0064    	add.w	r0, r4, #0x64
+ 8001cb2: 6010         	str	r0, [r2]
+ 8001cb4: bdb0         	pop	{r4, r5, r7, pc}
+ 8001cb6: f000 f9b1    	bl	0x800201c <benchmark::(anonymous namespace)::runtime_seed()> @ imm = #0x362
+ 8001cba: 4b07         	ldr	r3, [pc, #0x1c]         @ 0x8001cd8 <benchmark::reset(unsigned int)+0x60>
+ 8001cbc: 4601         	mov	r1, r0
+ 8001cbe: f000 ff2f    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xe5e
+ 8001cc2: 18c2         	adds	r2, r0, r3
+ 8001cc4: 50c1         	str	r1, [r0, r3]
+ 8001cc6: 2101         	movs	r1, #0x1
+ 8001cc8: 5541         	strb	r1, [r0, r5]
+ 8001cca: e7f0         	b	0x8001cae <benchmark::reset(unsigned int)+0x36> @ imm = #-0x20
+ 8001ccc: 08 00 00 00  	.word	0x00000008
+ 8001cd0: 0c 00 00 00  	.word	0x0000000c
+ 8001cd4: 14 00 00 00  	.word	0x00000014
+ 8001cd8: 10 00 00 00  	.word	0x00000010
+
+08001cdc <benchmark::isolated(unsigned int)>:
+ 8001cdc: b5b0         	push	{r4, r5, r7, lr}
+ 8001cde: 4915         	ldr	r1, [pc, #0x54]         @ 0x8001d34 <benchmark::isolated(unsigned int)+0x58>
+ 8001ce0: 4604         	mov	r4, r0
+ 8001ce2: f000 ff1d    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xe3a
+ 8001ce6: 5840         	ldr	r0, [r0, r1]
+ 8001ce8: 42a0         	cmp	r0, r4
+ 8001cea: d116         	bne	0x8001d1a <benchmark::isolated(unsigned int)+0x3e> @ imm = #0x2c
+ 8001cec: 4912         	ldr	r1, [pc, #0x48]         @ 0x8001d38 <benchmark::isolated(unsigned int)+0x5c>
+ 8001cee: f000 ff17    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xe2e
+ 8001cf2: 5840         	ldr	r0, [r0, r1]
+ 8001cf4: 42a0         	cmp	r0, r4
+ 8001cf6: d110         	bne	0x8001d1a <benchmark::isolated(unsigned int)+0x3e> @ imm = #0x20
+ 8001cf8: 4d10         	ldr	r5, [pc, #0x40]         @ 0x8001d3c <benchmark::isolated(unsigned int)+0x60>
+ 8001cfa: f000 ff11    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xe22
+ 8001cfe: 5d40         	ldrb	r0, [r0, r5]
+ 8001d00: 2801         	cmp	r0, #0x1
+ 8001d02: d10c         	bne	0x8001d1e <benchmark::isolated(unsigned int)+0x42> @ imm = #0x18
+ 8001d04: 490e         	ldr	r1, [pc, #0x38]         @ 0x8001d40 <benchmark::isolated(unsigned int)+0x64>
+ 8001d06: f000 ff0b    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xe16
+ 8001d0a: 1842         	adds	r2, r0, r1
+ 8001d0c: 6810         	ldr	r0, [r2]
+ 8001d0e: 1b00         	subs	r0, r0, r4
+ 8001d10: 3864         	subs	r0, #0x64
+ 8001d12: fab0 f080    	clz	r0, r0
+ 8001d16: 0940         	lsrs	r0, r0, #0x5
+ 8001d18: bdb0         	pop	{r4, r5, r7, pc}
+ 8001d1a: 2000         	movs	r0, #0x0
+ 8001d1c: bdb0         	pop	{r4, r5, r7, pc}
+ 8001d1e: f000 f97d    	bl	0x800201c <benchmark::(anonymous namespace)::runtime_seed()> @ imm = #0x2fa
+ 8001d22: 4b07         	ldr	r3, [pc, #0x1c]         @ 0x8001d40 <benchmark::isolated(unsigned int)+0x64>
+ 8001d24: 4601         	mov	r1, r0
+ 8001d26: f000 fefb    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xdf6
+ 8001d2a: 18c2         	adds	r2, r0, r3
+ 8001d2c: 50c1         	str	r1, [r0, r3]
+ 8001d2e: 2101         	movs	r1, #0x1
+ 8001d30: 5541         	strb	r1, [r0, r5]
+ 8001d32: e7eb         	b	0x8001d0c <benchmark::isolated(unsigned int)+0x30> @ imm = #-0x2a
+ 8001d34: 08 00 00 00  	.word	0x00000008
+ 8001d38: 0c 00 00 00  	.word	0x0000000c
+ 8001d3c: 14 00 00 00  	.word	0x00000014
+ 8001d40: 10 00 00 00  	.word	0x00000010
+
+08001d44 <benchmark::tls_address()>:
+ 8001d44: b580         	push	{r7, lr}
+ 8001d46: 4902         	ldr	r1, [pc, #0x8]          @ 0x8001d50 <benchmark::tls_address()+0xc>
+ 8001d48: f000 feea    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xdd4
+ 8001d4c: 4408         	add	r0, r1
+ 8001d4e: bd80         	pop	{r7, pc}
+ 8001d50: 08 00 00 00  	.word	0x00000008
+
+08001d54 <benchmark::read_register(unsigned int volatile*, unsigned int)>:
+ 8001d54: 4608         	mov	r0, r1
+ 8001d56: 4770         	bx	lr
+
+08001d58 <benchmark::read_global(unsigned int volatile*, unsigned int)>:
+ 8001d58: f240 0000    	movw	r0, #0x0
+ 8001d5c: f2c2 0000    	movt	r0, #0x2000
+ 8001d60: 6800         	ldr	r0, [r0]
+ 8001d62: 4770         	bx	lr
+
+08001d64 <benchmark::read_static(unsigned int volatile*, unsigned int)>:
+ 8001d64: f240 0004    	movw	r0, #0x4
+ 8001d68: f2c2 0000    	movt	r0, #0x2000
+ 8001d6c: 6800         	ldr	r0, [r0]
+ 8001d6e: 4770         	bx	lr
+
+08001d70 <benchmark::read_pointer(unsigned int volatile*, unsigned int)>:
+ 8001d70: 6800         	ldr	r0, [r0]
+ 8001d72: 4770         	bx	lr
+
+08001d74 <benchmark::read_tls(unsigned int volatile*, unsigned int)>:
+ 8001d74: b580         	push	{r7, lr}
+ 8001d76: 4902         	ldr	r1, [pc, #0x8]          @ 0x8001d80 <benchmark::read_tls(unsigned int volatile*, unsigned int)+0xc>
+ 8001d78: f000 fed2    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xda4
+ 8001d7c: 5840         	ldr	r0, [r0, r1]
+ 8001d7e: bd80         	pop	{r7, pc}
+ 8001d80: 08 00 00 00  	.word	0x00000008
+
+08001d84 <benchmark::read_local_tls(unsigned int volatile*, unsigned int)>:
+ 8001d84: b580         	push	{r7, lr}
+ 8001d86: 4902         	ldr	r1, [pc, #0x8]          @ 0x8001d90 <benchmark::read_local_tls(unsigned int volatile*, unsigned int)+0xc>
+ 8001d88: f000 feca    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xd94
+ 8001d8c: 5840         	ldr	r0, [r0, r1]
+ 8001d8e: bd80         	pop	{r7, pc}
+ 8001d90: 0c 00 00 00  	.word	0x0000000c
+
+08001d94 <benchmark::read_guarded_tls(unsigned int volatile*, unsigned int)>:
+ 8001d94: b510         	push	{r4, lr}
+ 8001d96: 4c0b         	ldr	r4, [pc, #0x2c]         @ 0x8001dc4 <benchmark::read_guarded_tls(unsigned int volatile*, unsigned int)+0x30>
+ 8001d98: f000 fec2    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xd84
+ 8001d9c: 5d00         	ldrb	r0, [r0, r4]
+ 8001d9e: 2801         	cmp	r0, #0x1
+ 8001da0: d105         	bne	0x8001dae <benchmark::read_guarded_tls(unsigned int volatile*, unsigned int)+0x1a> @ imm = #0xa
+ 8001da2: 4909         	ldr	r1, [pc, #0x24]         @ 0x8001dc8 <benchmark::read_guarded_tls(unsigned int volatile*, unsigned int)+0x34>
+ 8001da4: f000 febc    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xd78
+ 8001da8: 1842         	adds	r2, r0, r1
+ 8001daa: 6810         	ldr	r0, [r2]
+ 8001dac: bd10         	pop	{r4, pc}
+ 8001dae: f000 f935    	bl	0x800201c <benchmark::(anonymous namespace)::runtime_seed()> @ imm = #0x26a
+ 8001db2: 4b05         	ldr	r3, [pc, #0x14]         @ 0x8001dc8 <benchmark::read_guarded_tls(unsigned int volatile*, unsigned int)+0x34>
+ 8001db4: 4601         	mov	r1, r0
+ 8001db6: f000 feb3    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xd66
+ 8001dba: 18c2         	adds	r2, r0, r3
+ 8001dbc: 50c1         	str	r1, [r0, r3]
+ 8001dbe: 2101         	movs	r1, #0x1
+ 8001dc0: 5501         	strb	r1, [r0, r4]
+ 8001dc2: e7f2         	b	0x8001daa <benchmark::read_guarded_tls(unsigned int volatile*, unsigned int)+0x16> @ imm = #-0x1c
+ 8001dc4: 14 00 00 00  	.word	0x00000014
+ 8001dc8: 10 00 00 00  	.word	0x00000010
+
+08001dcc <benchmark::read_waiter(unsigned int volatile*, unsigned int)>:
+ 8001dcc: f002 b922    	b.w	0x8004014 <hal::v5::current_waiter@hal()> @ imm = #0x2244
+
+08001dd0 <benchmark::increment_global(unsigned int volatile*, unsigned int)>:
+ 8001dd0: f240 0100    	movw	r1, #0x0
+ 8001dd4: f2c2 0100    	movt	r1, #0x2000
+ 8001dd8: 6808         	ldr	r0, [r1]
+ 8001dda: 1c42         	adds	r2, r0, #0x1
+ 8001ddc: 600a         	str	r2, [r1]
+ 8001dde: 4770         	bx	lr
+
+08001de0 <benchmark::increment_pointer(unsigned int volatile*, unsigned int)>:
+ 8001de0: 4601         	mov	r1, r0
+ 8001de2: 6800         	ldr	r0, [r0]
+ 8001de4: 1c42         	adds	r2, r0, #0x1
+ 8001de6: 600a         	str	r2, [r1]
+ 8001de8: 4770         	bx	lr
+ 8001dea: d4d4         	bmi	0x8001d96 <benchmark::read_guarded_tls(unsigned int volatile*, unsigned int)+0x2> @ imm = #-0x58
+
+08001dec <benchmark::increment_tls(unsigned int volatile*, unsigned int)>:
+ 8001dec: b580         	push	{r7, lr}
+ 8001dee: 4a04         	ldr	r2, [pc, #0x10]         @ 0x8001e00 <benchmark::increment_tls(unsigned int volatile*, unsigned int)+0x14>
+ 8001df0: f000 fe96    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xd2c
+ 8001df4: 4601         	mov	r1, r0
+ 8001df6: 5880         	ldr	r0, [r0, r2]
+ 8001df8: 1c43         	adds	r3, r0, #0x1
+ 8001dfa: 508b         	str	r3, [r1, r2]
+ 8001dfc: bd80         	pop	{r7, pc}
+ 8001dfe: bf00         	nop
+ 8001e00: 08 00 00 00  	.word	0x00000008
+
+08001e04 <benchmark::increment_guarded_tls(unsigned int volatile*, unsigned int)>:
+ 8001e04: b510         	push	{r4, lr}
+ 8001e06: 4c0c         	ldr	r4, [pc, #0x30]         @ 0x8001e38 <benchmark::increment_guarded_tls(unsigned int volatile*, unsigned int)+0x34>
+ 8001e08: f000 fe8a    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xd14
+ 8001e0c: 5d00         	ldrb	r0, [r0, r4]
+ 8001e0e: 2801         	cmp	r0, #0x1
+ 8001e10: d107         	bne	0x8001e22 <benchmark::increment_guarded_tls(unsigned int volatile*, unsigned int)+0x1e> @ imm = #0xe
+ 8001e12: 490a         	ldr	r1, [pc, #0x28]         @ 0x8001e3c <benchmark::increment_guarded_tls(unsigned int volatile*, unsigned int)+0x38>
+ 8001e14: f000 fe84    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xd08
+ 8001e18: 1842         	adds	r2, r0, r1
+ 8001e1a: 6810         	ldr	r0, [r2]
+ 8001e1c: 1c41         	adds	r1, r0, #0x1
+ 8001e1e: 6011         	str	r1, [r2]
+ 8001e20: bd10         	pop	{r4, pc}
+ 8001e22: f000 f8fb    	bl	0x800201c <benchmark::(anonymous namespace)::runtime_seed()> @ imm = #0x1f6
+ 8001e26: 4b05         	ldr	r3, [pc, #0x14]         @ 0x8001e3c <benchmark::increment_guarded_tls(unsigned int volatile*, unsigned int)+0x38>
+ 8001e28: 4601         	mov	r1, r0
+ 8001e2a: f000 fe79    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xcf2
+ 8001e2e: 18c2         	adds	r2, r0, r3
+ 8001e30: 50c1         	str	r1, [r0, r3]
+ 8001e32: 2101         	movs	r1, #0x1
+ 8001e34: 5501         	strb	r1, [r0, r4]
+ 8001e36: e7f0         	b	0x8001e1a <benchmark::increment_guarded_tls(unsigned int volatile*, unsigned int)+0x16> @ imm = #-0x20
+ 8001e38: 14 00 00 00  	.word	0x00000014
+ 8001e3c: 10 00 00 00  	.word	0x00000010
+
+08001e40 <benchmark::batch_register(unsigned int, unsigned int volatile*, unsigned int)>:
+ 8001e40: b130         	cbz	r0, 0x8001e50 <benchmark::batch_register(unsigned int, unsigned int volatile*, unsigned int)+0x10> @ imm = #0xc
+ 8001e42: 4601         	mov	r1, r0
+ 8001e44: 2000         	movs	r0, #0x0
+ 8001e46: bf00         	nop
+ 8001e48: 3901         	subs	r1, #0x1
+ 8001e4a: 4410         	add	r0, r2
+ 8001e4c: d1fc         	bne	0x8001e48 <benchmark::batch_register(unsigned int, unsigned int volatile*, unsigned int)+0x8> @ imm = #-0x8
+ 8001e4e: 4770         	bx	lr
+ 8001e50: 2000         	movs	r0, #0x0
+ 8001e52: 4770         	bx	lr
+
+08001e54 <benchmark::batch_global(unsigned int, unsigned int volatile*, unsigned int)>:
+ 8001e54: b158         	cbz	r0, 0x8001e6e <benchmark::batch_global(unsigned int, unsigned int volatile*, unsigned int)+0x1a> @ imm = #0x16
+ 8001e56: f240 0200    	movw	r2, #0x0
+ 8001e5a: 4601         	mov	r1, r0
+ 8001e5c: 2000         	movs	r0, #0x0
+ 8001e5e: f2c2 0200    	movt	r2, #0x2000
+ 8001e62: bf00         	nop
+ 8001e64: 6813         	ldr	r3, [r2]
+ 8001e66: 3901         	subs	r1, #0x1
+ 8001e68: 4418         	add	r0, r3
+ 8001e6a: d1fb         	bne	0x8001e64 <benchmark::batch_global(unsigned int, unsigned int volatile*, unsigned int)+0x10> @ imm = #-0xa
+ 8001e6c: 4770         	bx	lr
+ 8001e6e: 2000         	movs	r0, #0x0
+ 8001e70: 4770         	bx	lr
+ 8001e72: d4d4         	bmi	0x8001e1e <benchmark::increment_guarded_tls(unsigned int volatile*, unsigned int)+0x1a> @ imm = #-0x58
+
+08001e74 <benchmark::batch_static(unsigned int, unsigned int volatile*, unsigned int)>:
+ 8001e74: b158         	cbz	r0, 0x8001e8e <benchmark::batch_static(unsigned int, unsigned int volatile*, unsigned int)+0x1a> @ imm = #0x16
+ 8001e76: f240 0204    	movw	r2, #0x4
+ 8001e7a: 4601         	mov	r1, r0
+ 8001e7c: 2000         	movs	r0, #0x0
+ 8001e7e: f2c2 0200    	movt	r2, #0x2000
+ 8001e82: bf00         	nop
+ 8001e84: 6813         	ldr	r3, [r2]
+ 8001e86: 3901         	subs	r1, #0x1
+ 8001e88: 4418         	add	r0, r3
+ 8001e8a: d1fb         	bne	0x8001e84 <benchmark::batch_static(unsigned int, unsigned int volatile*, unsigned int)+0x10> @ imm = #-0xa
+ 8001e8c: 4770         	bx	lr
+ 8001e8e: 2000         	movs	r0, #0x0
+ 8001e90: 4770         	bx	lr
+ 8001e92: d4d4         	bmi	0x8001e3e <benchmark::increment_guarded_tls(unsigned int volatile*, unsigned int)+0x3a> @ imm = #-0x58
+
+08001e94 <benchmark::batch_pointer(unsigned int, unsigned int volatile*, unsigned int)>:
+ 8001e94: b138         	cbz	r0, 0x8001ea6 <benchmark::batch_pointer(unsigned int, unsigned int volatile*, unsigned int)+0x12> @ imm = #0xe
+ 8001e96: 4602         	mov	r2, r0
+ 8001e98: 2000         	movs	r0, #0x0
+ 8001e9a: bf00         	nop
+ 8001e9c: 680b         	ldr	r3, [r1]
+ 8001e9e: 3a01         	subs	r2, #0x1
+ 8001ea0: 4418         	add	r0, r3
+ 8001ea2: d1fb         	bne	0x8001e9c <benchmark::batch_pointer(unsigned int, unsigned int volatile*, unsigned int)+0x8> @ imm = #-0xa
+ 8001ea4: 4770         	bx	lr
+ 8001ea6: 2000         	movs	r0, #0x0
+ 8001ea8: 4770         	bx	lr
+ 8001eaa: d4d4         	bmi	0x8001e56 <benchmark::batch_global(unsigned int, unsigned int volatile*, unsigned int)+0x2> @ imm = #-0x58
+
+08001eac <benchmark::batch_tls(unsigned int, unsigned int volatile*, unsigned int)>:
+ 8001eac: b168         	cbz	r0, 0x8001eca <benchmark::batch_tls(unsigned int, unsigned int volatile*, unsigned int)+0x1e> @ imm = #0x1a
+ 8001eae: b580         	push	{r7, lr}
+ 8001eb0: 4a07         	ldr	r2, [pc, #0x1c]         @ 0x8001ed0 <benchmark::batch_tls(unsigned int, unsigned int volatile*, unsigned int)+0x24>
+ 8001eb2: 4601         	mov	r1, r0
+ 8001eb4: f000 fe34    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xc68
+ 8001eb8: 4402         	add	r2, r0
+ 8001eba: 2000         	movs	r0, #0x0
+ 8001ebc: e8bd 4080    	pop.w	{r7, lr}
+ 8001ec0: 6813         	ldr	r3, [r2]
+ 8001ec2: 3901         	subs	r1, #0x1
+ 8001ec4: 4418         	add	r0, r3
+ 8001ec6: d1fb         	bne	0x8001ec0 <benchmark::batch_tls(unsigned int, unsigned int volatile*, unsigned int)+0x14> @ imm = #-0xa
+ 8001ec8: 4770         	bx	lr
+ 8001eca: 2000         	movs	r0, #0x0
+ 8001ecc: 4770         	bx	lr
+ 8001ece: bf00         	nop
+ 8001ed0: 08 00 00 00  	.word	0x00000008
+
+08001ed4 <benchmark::batch_local_tls(unsigned int, unsigned int volatile*, unsigned int)>:
+ 8001ed4: b168         	cbz	r0, 0x8001ef2 <benchmark::batch_local_tls(unsigned int, unsigned int volatile*, unsigned int)+0x1e> @ imm = #0x1a
+ 8001ed6: b580         	push	{r7, lr}
+ 8001ed8: 4a07         	ldr	r2, [pc, #0x1c]         @ 0x8001ef8 <benchmark::batch_local_tls(unsigned int, unsigned int volatile*, unsigned int)+0x24>
+ 8001eda: 4601         	mov	r1, r0
+ 8001edc: f000 fe20    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xc40
+ 8001ee0: 4402         	add	r2, r0
+ 8001ee2: 2000         	movs	r0, #0x0
+ 8001ee4: e8bd 4080    	pop.w	{r7, lr}
+ 8001ee8: 6813         	ldr	r3, [r2]
+ 8001eea: 3901         	subs	r1, #0x1
+ 8001eec: 4418         	add	r0, r3
+ 8001eee: d1fb         	bne	0x8001ee8 <benchmark::batch_local_tls(unsigned int, unsigned int volatile*, unsigned int)+0x14> @ imm = #-0xa
+ 8001ef0: 4770         	bx	lr
+ 8001ef2: 2000         	movs	r0, #0x0
+ 8001ef4: 4770         	bx	lr
+ 8001ef6: bf00         	nop
+ 8001ef8: 0c 00 00 00  	.word	0x0000000c
+
+08001efc <benchmark::batch_guarded_tls(unsigned int, unsigned int volatile*, unsigned int)>:
+ 8001efc: e92d 41f0    	push.w	{r4, r5, r6, r7, r8, lr}
+ 8001f00: b1d8         	cbz	r0, 0x8001f3a <benchmark::batch_guarded_tls(unsigned int, unsigned int volatile*, unsigned int)+0x3e> @ imm = #0x36
+ 8001f02: 4e10         	ldr	r6, [pc, #0x40]         @ 0x8001f44 <benchmark::batch_guarded_tls(unsigned int, unsigned int volatile*, unsigned int)+0x48>
+ 8001f04: 4604         	mov	r4, r0
+ 8001f06: f000 fe0b    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xc16
+ 8001f0a: 4a0f         	ldr	r2, [pc, #0x3c]         @ 0x8001f48 <benchmark::batch_guarded_tls(unsigned int, unsigned int volatile*, unsigned int)+0x4c>
+ 8001f0c: 5d81         	ldrb	r1, [r0, r6]
+ 8001f0e: 1887         	adds	r7, r0, r2
+ 8001f10: 2500         	movs	r5, #0x0
+ 8001f12: f04f 0801    	mov.w	r8, #0x1
+ 8001f16: bf00         	nop
+ 8001f18: 07c8         	lsls	r0, r1, #0x1f
+ 8001f1a: d006         	beq	0x8001f2a <benchmark::batch_guarded_tls(unsigned int, unsigned int volatile*, unsigned int)+0x2e> @ imm = #0xc
+ 8001f1c: 6838         	ldr	r0, [r7]
+ 8001f1e: 3c01         	subs	r4, #0x1
+ 8001f20: 4405         	add	r5, r0
+ 8001f22: f04f 0101    	mov.w	r1, #0x1
+ 8001f26: d1f7         	bne	0x8001f18 <benchmark::batch_guarded_tls(unsigned int, unsigned int volatile*, unsigned int)+0x1c> @ imm = #-0x12
+ 8001f28: e008         	b	0x8001f3c <benchmark::batch_guarded_tls(unsigned int, unsigned int volatile*, unsigned int)+0x40> @ imm = #0x10
+ 8001f2a: f000 f877    	bl	0x800201c <benchmark::(anonymous namespace)::runtime_seed()> @ imm = #0xee
+ 8001f2e: 6038         	str	r0, [r7]
+ 8001f30: f000 fdf6    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xbec
+ 8001f34: f800 8006    	strb.w	r8, [r0, r6]
+ 8001f38: e7f0         	b	0x8001f1c <benchmark::batch_guarded_tls(unsigned int, unsigned int volatile*, unsigned int)+0x20> @ imm = #-0x20
+ 8001f3a: 2500         	movs	r5, #0x0
+ 8001f3c: 4628         	mov	r0, r5
+ 8001f3e: e8bd 81f0    	pop.w	{r4, r5, r6, r7, r8, pc}
+ 8001f42: bf00         	nop
+ 8001f44: 14 00 00 00  	.word	0x00000014
+ 8001f48: 10 00 00 00  	.word	0x00000010
+
+08001f4c <benchmark::batch_increment_global(unsigned int, unsigned int volatile*, unsigned int)>:
+ 8001f4c: b180         	cbz	r0, 0x8001f70 <benchmark::batch_increment_global(unsigned int, unsigned int volatile*, unsigned int)+0x24> @ imm = #0x20
+ 8001f4e: f240 0c00    	movw	r12, #0x0
+ 8001f52: 4601         	mov	r1, r0
+ 8001f54: 2000         	movs	r0, #0x0
+ 8001f56: f2c2 0c00    	movt	r12, #0x2000
+ 8001f5a: bf00         	nop
+ 8001f5c: f8dc 3000    	ldr.w	r3, [r12]
+ 8001f60: 3901         	subs	r1, #0x1
+ 8001f62: f103 0201    	add.w	r2, r3, #0x1
+ 8001f66: 4418         	add	r0, r3
+ 8001f68: f8cc 2000    	str.w	r2, [r12]
+ 8001f6c: d1f6         	bne	0x8001f5c <benchmark::batch_increment_global(unsigned int, unsigned int volatile*, unsigned int)+0x10> @ imm = #-0x14
+ 8001f6e: 4770         	bx	lr
+ 8001f70: 2000         	movs	r0, #0x0
+ 8001f72: 4770         	bx	lr
+
+08001f74 <benchmark::batch_increment_pointer(unsigned int, unsigned int volatile*, unsigned int)>:
+ 8001f74: b158         	cbz	r0, 0x8001f8e <benchmark::batch_increment_pointer(unsigned int, unsigned int volatile*, unsigned int)+0x1a> @ imm = #0x16
+ 8001f76: 4602         	mov	r2, r0
+ 8001f78: 2000         	movs	r0, #0x0
+ 8001f7a: bf00         	nop
+ 8001f7c: f8d1 c000    	ldr.w	r12, [r1]
+ 8001f80: 3a01         	subs	r2, #0x1
+ 8001f82: f10c 0301    	add.w	r3, r12, #0x1
+ 8001f86: 4460         	add	r0, r12
+ 8001f88: 600b         	str	r3, [r1]
+ 8001f8a: d1f7         	bne	0x8001f7c <benchmark::batch_increment_pointer(unsigned int, unsigned int volatile*, unsigned int)+0x8> @ imm = #-0x12
+ 8001f8c: 4770         	bx	lr
+ 8001f8e: 2000         	movs	r0, #0x0
+ 8001f90: 4770         	bx	lr
+ 8001f92: d4d4         	bmi	0x8001f3e <benchmark::batch_guarded_tls(unsigned int, unsigned int volatile*, unsigned int)+0x42> @ imm = #-0x58
+
+08001f94 <benchmark::batch_increment_tls(unsigned int, unsigned int volatile*, unsigned int)>:
+ 8001f94: b1a0         	cbz	r0, 0x8001fc0 <benchmark::batch_increment_tls(unsigned int, unsigned int volatile*, unsigned int)+0x2c> @ imm = #0x28
+ 8001f96: b580         	push	{r7, lr}
+ 8001f98: 4a0a         	ldr	r2, [pc, #0x28]         @ 0x8001fc4 <benchmark::batch_increment_tls(unsigned int, unsigned int volatile*, unsigned int)+0x30>
+ 8001f9a: 4601         	mov	r1, r0
+ 8001f9c: f000 fdc0    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xb80
+ 8001fa0: eb00 0c02    	add.w	r12, r0, r2
+ 8001fa4: 2000         	movs	r0, #0x0
+ 8001fa6: e8bd 4080    	pop.w	{r7, lr}
+ 8001faa: bf00         	nop
+ 8001fac: f8dc 3000    	ldr.w	r3, [r12]
+ 8001fb0: 3901         	subs	r1, #0x1
+ 8001fb2: f103 0201    	add.w	r2, r3, #0x1
+ 8001fb6: 4418         	add	r0, r3
+ 8001fb8: f8cc 2000    	str.w	r2, [r12]
+ 8001fbc: d1f6         	bne	0x8001fac <benchmark::batch_increment_tls(unsigned int, unsigned int volatile*, unsigned int)+0x18> @ imm = #-0x14
+ 8001fbe: 4770         	bx	lr
+ 8001fc0: 2000         	movs	r0, #0x0
+ 8001fc2: 4770         	bx	lr
+ 8001fc4: 08 00 00 00  	.word	0x00000008
+
+08001fc8 <benchmark::batch_increment_guarded_tls(unsigned int, unsigned int volatile*, unsigned int)>:
+ 8001fc8: e92d 41f0    	push.w	{r4, r5, r6, r7, r8, lr}
+ 8001fcc: b1f0         	cbz	r0, 0x800200c <benchmark::batch_increment_guarded_tls(unsigned int, unsigned int volatile*, unsigned int)+0x44> @ imm = #0x3c
+ 8001fce: 4e11         	ldr	r6, [pc, #0x44]         @ 0x8002014 <benchmark::batch_increment_guarded_tls(unsigned int, unsigned int volatile*, unsigned int)+0x4c>
+ 8001fd0: 4604         	mov	r4, r0
+ 8001fd2: f000 fda5    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xb4a
+ 8001fd6: 4a10         	ldr	r2, [pc, #0x40]         @ 0x8002018 <benchmark::batch_increment_guarded_tls(unsigned int, unsigned int volatile*, unsigned int)+0x50>
+ 8001fd8: 5d81         	ldrb	r1, [r0, r6]
+ 8001fda: 1887         	adds	r7, r0, r2
+ 8001fdc: 2500         	movs	r5, #0x0
+ 8001fde: f04f 0801    	mov.w	r8, #0x1
+ 8001fe2: bf00         	nop
+ 8001fe4: 07c8         	lsls	r0, r1, #0x1f
+ 8001fe6: d009         	beq	0x8001ffc <benchmark::batch_increment_guarded_tls(unsigned int, unsigned int volatile*, unsigned int)+0x34> @ imm = #0x12
+ 8001fe8: 6838         	ldr	r0, [r7]
+ 8001fea: 3c01         	subs	r4, #0x1
+ 8001fec: f100 0101    	add.w	r1, r0, #0x1
+ 8001ff0: 6039         	str	r1, [r7]
+ 8001ff2: 4405         	add	r5, r0
+ 8001ff4: f04f 0101    	mov.w	r1, #0x1
+ 8001ff8: d1f4         	bne	0x8001fe4 <benchmark::batch_increment_guarded_tls(unsigned int, unsigned int volatile*, unsigned int)+0x1c> @ imm = #-0x18
+ 8001ffa: e008         	b	0x800200e <benchmark::batch_increment_guarded_tls(unsigned int, unsigned int volatile*, unsigned int)+0x46> @ imm = #0x10
+ 8001ffc: f000 f80e    	bl	0x800201c <benchmark::(anonymous namespace)::runtime_seed()> @ imm = #0x1c
+ 8002000: 6038         	str	r0, [r7]
+ 8002002: f000 fd8d    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #0xb1a
+ 8002006: f800 8006    	strb.w	r8, [r0, r6]
+ 800200a: e7ed         	b	0x8001fe8 <benchmark::batch_increment_guarded_tls(unsigned int, unsigned int volatile*, unsigned int)+0x20> @ imm = #-0x26
+ 800200c: 2500         	movs	r5, #0x0
+ 800200e: 4628         	mov	r0, r5
+ 8002010: e8bd 81f0    	pop.w	{r4, r5, r6, r7, r8, pc}
+ 8002014: 14 00 00 00  	.word	0x00000014
+ 8002018: 10 00 00 00  	.word	0x00000010
+
+0800201c <benchmark::(anonymous namespace)::runtime_seed()>:
+ 800201c: f642 109c    	movw	r0, #0x299c
+ 8002020: f2c2 0000    	movt	r0, #0x2000
+ 8002024: 6800         	ldr	r0, [r0]
+ 8002026: 4770         	bx	lr
+
+08002b20 <__aeabi_read_tp>:
+ 8002b20: 4801         	ldr	r0, [pc, #0x4]          @ 0x8002b28 <__aeabi_read_tp+0x8>
+ 8002b22: 6800         	ldr	r0, [r0]
+ 8002b24: 4770         	bx	lr
+ 8002b26: 0000         	movs	r0, r0
+ 8002b28: ac 29 00 20  	.word	0x200029ac
+
+08002e88 <hal::v5::freertos::task_waiter@hal.freertos::current()>:
+ 8002e88: b510         	push	{r4, lr}
+ 8002e8a: f000 f827    	bl	0x8002edc <hal::v5::freertos::task_waiter@hal.freertos::require_task_context()> @ imm = #0x4e
+ 8002e8e: 4911         	ldr	r1, [pc, #0x44]         @ 0x8002ed4 <hal::v5::freertos::task_waiter@hal.freertos::current()+0x4c>
+ 8002e90: f7ff fe46    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #-0x374
+ 8002e94: 5c40         	ldrb	r0, [r0, r1]
+ 8002e96: b120         	cbz	r0, 0x8002ea2 <hal::v5::freertos::task_waiter@hal.freertos::current()+0x1a> @ imm = #0x8
+ 8002e98: 490f         	ldr	r1, [pc, #0x3c]         @ 0x8002ed8 <hal::v5::freertos::task_waiter@hal.freertos::current()+0x50>
+ 8002e9a: f7ff fe41    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #-0x37e
+ 8002e9e: 4408         	add	r0, r1
+ 8002ea0: bd10         	pop	{r4, pc}
+ 8002ea2: f642 2040    	movw	r0, #0x2a40
+ 8002ea6: f2c2 0000    	movt	r0, #0x2000
+ 8002eaa: 6802         	ldr	r2, [r0]
+ 8002eac: f244 4060    	movw	r0, #0x4460
+ 8002eb0: f6c0 0000    	movt	r0, #0x800
+ 8002eb4: 4b08         	ldr	r3, [pc, #0x20]         @ 0x8002ed8 <hal::v5::freertos::task_waiter@hal.freertos::current()+0x50>
+ 8002eb6: f100 0408    	add.w	r4, r0, #0x8
+ 8002eba: f7ff fe31    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #-0x39e
+ 8002ebe: 50c4         	str	r4, [r0, r3]
+ 8002ec0: 4418         	add	r0, r3
+ 8002ec2: 6042         	str	r2, [r0, #0x4]
+ 8002ec4: b122         	cbz	r2, 0x8002ed0 <hal::v5::freertos::task_waiter@hal.freertos::current()+0x48> @ imm = #0x8
+ 8002ec6: f7ff fe2b    	bl	0x8002b20 <__aeabi_read_tp> @ imm = #-0x3aa
+ 8002eca: 2201         	movs	r2, #0x1
+ 8002ecc: 5442         	strb	r2, [r0, r1]
+ 8002ece: e7e3         	b	0x8002e98 <hal::v5::freertos::task_waiter@hal.freertos::current()+0x10> @ imm = #-0x3a
+ 8002ed0: f7ff fa48    	bl	0x8002364 <std::terminate()> @ imm = #-0xb70
+ 8002ed4: 24 00 00 00  	.word	0x00000024
+ 8002ed8: 1c 00 00 00  	.word	0x0000001c
+
+08004014 <hal::v5::current_waiter@hal()>:
+ 8004014: f642 304c    	movw	r0, #0x2b4c
+ 8004018: f2c2 0000    	movt	r0, #0x2000
+ 800401c: 6800         	ldr	r0, [r0]
+ 800401e: b108         	cbz	r0, 0x8004024 <hal::v5::current_waiter@hal()+0x10> @ imm = #0x2
+ 8004020: f7fe bf32    	b.w	0x8002e88 <hal::v5::freertos::task_waiter@hal.freertos::current()> @ imm = #-0x119c
+ 8004024: f7fe f99e    	bl	0x8002364 <std::terminate()> @ imm = #-0x1cc4

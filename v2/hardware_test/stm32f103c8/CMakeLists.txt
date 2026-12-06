@@ -17,19 +17,31 @@ project(freertos_hardware LANGUAGES C CXX)
 find_package(libhal-freertos REQUIRED)
 find_package(freertos REQUIRED CONFIG)
 add_executable(hardware_test main.cpp tls.c)
-target_compile_features(hardware_test PRIVATE cxx_std_23)
-target_compile_options(hardware_test PRIVATE -fno-rtti -Qunused-arguments)
-target_link_libraries(hardware_test PRIVATE libhal::freertos freertos)
-target_link_options(hardware_test PRIVATE
-  -Wl,--defsym=__boot_flash=0x08000000
-  -Wl,--defsym=__boot_flash_size=0x1000
-  -Wl,--defsym=__flash=0x08001000
-  -Wl,--defsym=__flash_size=0xf000
-  -Wl,--defsym=__ram=0x20000000
-  -Wl,--defsym=__ram_size=0x5000
-  -Wl,--defsym=__stack_size=0x800
-  "-Wl,-Map,${CMAKE_CURRENT_BINARY_DIR}/hardware_test.map")
-add_custom_command(TARGET hardware_test POST_BUILD
-  COMMAND ${CMAKE_OBJCOPY} -O binary $<TARGET_FILE:hardware_test>
-    "${CMAKE_CURRENT_BINARY_DIR}/hardware_test.bin"
-  VERBATIM)
+add_executable(tls_benchmark tls_benchmark/main.cpp tls_benchmark/access.cpp)
+add_executable(tls_logic_benchmark tls_benchmark/main.cpp tls_benchmark/access.cpp)
+target_compile_definitions(tls_logic_benchmark PRIVATE BENCHMARK_LOGIC_CAPTURE=1)
+foreach(app IN ITEMS hardware_test tls_benchmark tls_logic_benchmark)
+  target_compile_features(${app} PRIVATE cxx_std_23)
+  target_compile_options(${app} PRIVATE -fno-rtti -Qunused-arguments)
+  target_link_libraries(${app} PRIVATE libhal::freertos freertos)
+  target_link_options(${app} PRIVATE
+    -Wl,--defsym=__boot_flash=0x08000000
+    -Wl,--defsym=__boot_flash_size=0x1000
+    -Wl,--defsym=__flash=0x08001000
+    -Wl,--defsym=__flash_size=0xf000
+    -Wl,--defsym=__ram=0x20000000
+    -Wl,--defsym=__ram_size=0x5000
+    -Wl,--defsym=__stack_size=0x800
+    "-Wl,-Map,${CMAKE_CURRENT_BINARY_DIR}/${app}.map")
+  add_custom_command(TARGET ${app} POST_BUILD
+    COMMAND ${CMAKE_OBJCOPY} -O binary $<TARGET_FILE:${app}>
+      "${CMAKE_CURRENT_BINARY_DIR}/${app}.bin"
+    VERBATIM)
+endforeach()
+# Keep the access routines opaque to the caller in both measured build types.
+foreach(app IN ITEMS tls_benchmark tls_logic_benchmark)
+  target_compile_options(${app} PRIVATE -fno-lto)
+  target_link_options(${app} PRIVATE -fno-lto)
+  target_compile_definitions(${app} PRIVATE
+    BENCHMARK_BUILD_TYPE="${CMAKE_BUILD_TYPE}")
+endforeach()
