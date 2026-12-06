@@ -70,7 +70,7 @@ auto* const scb = reinterpret_cast<scb_registers*>(0xE000'ED04);
 auto* const debug = reinterpret_cast<debug_registers*>(0xE000'EDF0);
 auto* const dwt = reinterpret_cast<dwt_registers*>(0xE000'1000);
 auto* const flash = reinterpret_cast<flash_registers*>(0x4002'2000);
-constexpr word cpu_hz = 8'000'000;
+constexpr word cpu_hz = 72'000'000;
 
 void send(char const* p_text)
 {
@@ -326,8 +326,31 @@ void suite(word p_task)
   check(benchmark::isolated(identity));
 }
 
+bool wait_for(word volatile& p_register, word p_mask, word p_value)
+{
+  for (unsigned count = 0; count < 1'000'000; ++count) {
+    if ((p_register & p_mask) == p_value) {
+      return true;
+    }
+  }
+  return false;
+}
+
 void first(void*)
 {
+  // Read back the selected source, prescalers, flash settings and tick setup.
+  check((rcc->CR & 0x0303'0003U) == 0x0303'0003U);
+  check((rcc->CFGR & 0x007F'FFFFU) == 0x001D'840AU);
+  check((flash->ACR & 0x17U) == 0x12U);
+  check(uart->BRR == 625U);
+  check(systick->LOAD == 71'999U);
+  send("CLOCK");
+  field(rcc->CR);
+  field(rcc->CFGR);
+  field(flash->ACR);
+  field(uart->BRR);
+  field(systick->LOAD);
+  send("\r\n");
   suite(1);
   xTaskNotifyGive(handles[1]);
   ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
@@ -412,26 +435,44 @@ extern "C"
 int main()
 {
   rcc->CR = rcc->CR | 0x1U;
-  while ((rcc->CR & 0x2U) == 0U) {
+  // UART becomes available below, before external-clock startup checks.
+  if (not wait_for(rcc->CR, 0x2U, 0x2U)) {
+    _exit(1);
   }
   rcc->CFGR = rcc->CFGR & ~0x3U;
-  while ((rcc->CFGR & 0xCU) != 0U) {
+  if (not wait_for(rcc->CFGR, 0xCU, 0U)) {
+    _exit(1);
   }
   rcc->CFGR = rcc->CFGR & ~0x3FF0U;
-  flash->ACR = 0;
   rcc->APB2ENR = rcc->APB2ENR | 0x4004U;
   gpioa->CRH = (gpioa->CRH & ~0xFF0U) | 0x4B0U;
-  uart->BRR = (cpu_hz + 57600U) / 115200U;
+  uart->BRR = (8'000'000U + 57600U) / 115200U;
   uart->CR1 = 0x200CU;
+  // RM0008 Rev 21, 3.3.3 and 7.3: configure flash before increasing HCLK.
+  // HSE is the MicroMod's 8 MHz resonator; PLL x9, AHB/APB2 /1, APB1 /2,
+  // ADC /6 (12 MHz) and USB /1.5 (48 MHz, peripheral remains disabled).
+  rcc->CR = rcc->CR & ~0x0100'0000U;
+  check(wait_for(rcc->CR, 0x0200'0000U, 0U));
+  rcc->CR = rcc->CR & ~0x0001'0000U;
+  check(wait_for(rcc->CR, 0x0002'0000U, 0U));
+  rcc->CR = (rcc->CR & ~0x0004'0000U) | 0x0001'0000U;
+  check(wait_for(rcc->CR, 0x0002'0000U, 0x0002'0000U));
+  flash->ACR = 0x12U;  // Two wait states, prefetch enabled.
+  check((flash->ACR & 0x17U) == 0x12U);
+  rcc->CFGR = 0x001D'8400U;
+  rcc->CR = rcc->CR | 0x0100'0000U;
+  check(wait_for(rcc->CR, 0x0200'0000U, 0x0200'0000U));
+  rcc->CFGR = rcc->CFGR | 0x2U;
+  check(wait_for(rcc->CFGR, 0xCU, 0x8U));
+  uart->BRR = (cpu_hz + 57600U) / 115200U;
   scb->VTOR = 0x08000000;
   debug->DEMCR = debug->DEMCR | 0x01000000U;
   dwt->CYCCNT = 0;
   dwt->CTRL = dwt->CTRL | 0x1U;
-  check((flash->ACR & 0x17U) == 0U);
-  check((rcc->CFGR & 0xFCU) == 0U);
   check((dwt->CTRL & 0x1U) != 0U);
-  send("TLS benchmark " BENCHMARK_BUILD_TYPE
-       " STM32F103C8 HSI 8MHz; flash 0WS; prefetch off; LTO off\r\n");
+  send(
+    "TLS benchmark " BENCHMARK_BUILD_TYPE
+    " STM32F103C8 HSE 8MHz PLL x9 72MHz; flash 2WS; prefetch on; LTO off\r\n");
   send("kind,task,case,mode,iterations,sample,cycles,checksum\r\n");
   hal::freertos::install_waiter_provider();
   handles[0] = xTaskCreateStatic(

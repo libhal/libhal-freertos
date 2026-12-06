@@ -1,10 +1,11 @@
 # STM32F103C8 native TLS benchmark
 
-Native TLS is inexpensive to reuse on this Cortex-M3. In both measured builds,
-TLS and global variables have the same per-operation cost inside optimized
-batches. An isolated accessor that resolves TLS on every call costs 15 cycles
-more than the equivalent global accessor. At nominal 8 MHz that difference is
-1.875 µs. A cached TLS pointer performs like the stack-backed pointer.
+At the STM32F103C8's maximum 72 MHz, the measured isolated TLS accessor costs
+52 cycles, including the benchmark loop and call overhead. Its premium over
+globals is 26–27 cycles, or about 361–375 ns. The initialized waiter lookup
+costs 105–128 cycles, or about 1.46–1.78 µs. Optimized batches resolve the TLS
+address once before their load/store loops. A cached TLS pointer performs like
+the stack-backed pointer.
 
 These are measurements with LLVM 23.1.0 and picolibc on the STM32F103C8,
 using FreeRTOS 10.6.0 and the libhal v5 waiter provider. They describe these
@@ -17,11 +18,20 @@ static idle task. Each task runs the suite with different TLS values. It checks
 every checksum, verifies distinct task waiters and checks the first task's TLS
 again after the second task finishes.
 
-The CPU runs from nominal 8 MHz HSI, with zero flash wait states and prefetch
-disabled. DWT `CYCCNT` measures cycles. PRIMASK is saved, interrupts are masked
-around each timed window, and PRIMASK is restored before checks or UART output.
-Timing windows can exceed a tick, so scheduler ticks can coalesce. This measures
-uninterrupted access, not scheduling latency or context-switch overhead.
+The executable uses the MicroMod's 8 MHz external resonator and PLL x9 for
+72 MHz SYSCLK/HCLK. Flash uses two wait states and prefetch, APB1 runs at
+36 MHz, APB2 at 72 MHz, and the ADC divider selects 12 MHz. These settings
+follow [RM0008 Rev 21, 3.3.3 and 7.3](https://www.st.com/resource/en/reference_manual/rm0008-.pdf).
+Oscillator/PLL waits have bounded timeouts. UART starts on HSI for clock-startup
+failure reporting, then switches to the 72 MHz baud divider. SysTick uses
+71,999 as its reload for 1 kHz. Each run checks and records RCC, flash, UART and
+SysTick registers, and analysis validates that snapshot before accepting data.
+
+DWT `CYCCNT` measures cycles. PRIMASK is saved, interrupts are masked around
+each timed window, and PRIMASK is restored before checks or UART output.
+The earlier 8 MHz HSI runs used zero flash wait states and disabled prefetch;
+their longer timing windows can exceed a tick, so scheduler ticks can coalesce.
+This measures uninterrupted access, not scheduling latency or context switches.
 
 Two access patterns distinguish lookup cost from reuse:
 
@@ -54,12 +64,80 @@ cycles per operation = (cycles for 256 operations - cycles for 64 operations)
 
 This removes fixed measurement overhead while retaining loop overhead and,
 for calls, the indirect call/return cost. It is not an isolated load/store
-instruction timing. An empty timer window measures 6 cycles in both builds;
-it is reported separately rather than blindly subtracted from every sample.
+instruction timing. At 72 MHz, the empty timer window measures 6 cycles in
+MinSizeRel and 6–9 cycles (median 7) in Release. It is reported separately rather
+than blindly subtracted from every sample.
 Benchmark translation units disable LTO to keep accessors opaque to the
 caller; dependencies retain their packaged compilation settings.
 
-## Recorded results
+## Measured 72 MHz results
+
+Three resets per build passed every checksum and TLS isolation check. All 30
+paired observations per row have the same slope; the summaries retain the
+raw totals and min/median/max. Values below include loop overhead.
+
+| Storage / operation | MinSizeRel calls (`-Os`) | MinSizeRel batch | Release calls (`-O3`) | Release batch |
+| --- | ---: | ---: | ---: | ---: |
+| Register control | 22 | 6 | 22 | 7 |
+| Global read | 25 | 9 | 26 | 4.25 |
+| Function-local static read | 26 | 9 | 25 | 4 |
+| Stack-backed pointer read | 22 | 9 | 22 | 4 |
+| TLS read | 52 | 8 | 52 | 4 |
+| Function-local constant-initialized TLS read | 52 | 8 | 52 | 4.25 |
+| Cached TLS pointer read | 22 | 9 | 22 | 4 |
+| Function-local guarded TLS read, initialized | 81 | 11 | 81 | 4 |
+| `hal::current_waiter()`, initialized | 128 | — | 105 | — |
+| Global increment | 27 | 12 | 27 | 8 |
+| Stack-backed pointer increment | 25 | 12 | 25 | 7.25 |
+| TLS increment | 56 | 12 | 56 | 7.5 |
+| Guarded TLS increment, initialized | 87 | 14 | 87 | 7 |
+
+First-use raw windows, including timer, loop and call overhead:
+
+| First call | MinSizeRel cycles | Release cycles | Observations per build |
+| --- | ---: | ---: | ---: |
+| Guarded TLS with runtime seed initializer | 132 | 122 | 6 |
+| `hal::current_waiter()` | 214 | 191 | 6 |
+
+The [72 MHz MinSizeRel](results/2026-12-05-72MHz/MinSizeRel/summary.json) and
+[72 MHz Release](results/2026-12-05-72MHz/Release/summary.json) results include
+clock register snapshots. Their adjacent files contain UART captures, decoded
+CSVs, disassembly, source/image hashes, package references and code sizes.
+Both use exactly the same dependency package binaries as their 8 MHz baselines;
+the FreeRTOS package does not need a CPU-clock rebuild.
+
+Measured elapsed-time comparison, using the configured nominal CPU clocks:
+
+| Operation | 8 MHz MinSizeRel / Release | 72 MHz MinSizeRel / Release |
+| --- | ---: | ---: |
+| Extra isolated TLS read cost over global | 1.875 / 1.875 µs | 0.375 / 0.361 µs |
+| Isolated TLS read, including loop/call | 3.875 / 3.875 µs | 0.722 / 0.722 µs |
+| Initialized waiter lookup, including loop/call | 9.000 / 8.250 µs | 1.778 / 1.458 µs |
+
+The 8 MHz cycle counts do not scale unchanged to 72 MHz: flash latency,
+prefetch and code placement affect timing. Identical batch loop instructions
+occur at different flash addresses and measure differently, consistent with
+instruction-fetch alignment effects. The small TLS/global batch differences
+are not evidence that a TLS memory load is intrinsically faster than a global
+load. Code layout is part of each recorded binary.
+
+### Other-clock estimates
+
+Only the STM32F103C8 rows were measured. The other rows below hold the measured
+**72 MHz Release** cycle counts constant and change only the clock frequency.
+They are estimates, not measurements or guaranteed performance on those cores.
+
+| Example processor / CPU clock | Extra TLS read (26 cycles) | TLS read (52 cycles) | Waiter lookup (105 cycles) |
+| --- | ---: | ---: | ---: |
+| STM32F103C8, 72 MHz — measured cycles | 361 ns | 722 ns | 1,458 ns |
+| [STM32F407, 168 MHz](https://www.st.com/en/microcontrollers-microprocessors/stm32f407vg.html) — scaled | 155 ns | 310 ns | 625 ns |
+| [STM32F746, 216 MHz](https://www.st.com/en/microcontrollers-microprocessors/stm32f746ng.html) — scaled | 120 ns | 241 ns | 486 ns |
+| [STM32H743, 480 MHz](https://www.st.com/en/microcontrollers-microprocessors/stm32h743zi.html) — scaled | 54 ns | 108 ns | 219 ns |
+
+Conversions use `nanoseconds = cycles × 1000 / MHz`. Different cores, memory
+systems, compiler output and TLS models can change the cycle counts.
+
+## Earlier 8 MHz baseline
 
 Median cycle slopes below include the loop. For each row, all 30 paired
 observations were identical; raw totals and min/median/max remain in the
@@ -100,6 +178,9 @@ The [MinSizeRel](results/2026-12-05/MinSizeRel/summary.json) and
 through their adjacent files: UART logs, decoded `raw.csv`, `build.json` with
 source/image hashes, dependency package revisions, section and function sizes,
 and `access-disassembly.txt` extracted from the measured ELF.
+These files retain the original 8 MHz measurements from commit `9c27e967`.
+Pass `--cpu-mhz 8` to analyze those historical UART captures; rebuilding that
+image requires its recorded source commit. The current executable runs at 72 MHz.
 
 ## What the assembly shows
 
@@ -149,8 +230,9 @@ python3 -B v2/hardware_test/stm32f103c8/tls_benchmark/analyze.py \
   /tmp/tls-MinSizeRel --build-type MinSizeRel
 ```
 
-The bootloader can require one synchronization retry. Analysis rejects wrong
-build headers, missing/duplicate samples, incorrect checksums, non-distinct
+The bootloader can require one synchronization retry. Analysis defaults to the
+72 MHz clock profile and rejects wrong clock snapshots or build headers,
+missing/duplicate samples, incorrect checksums, non-distinct
 waiters and incomplete runs; it writes `raw.csv` and `summary.json` only after
 validating all three captures. Both capture and analysis refuse to overwrite
 existing outputs. Use a fresh output directory when repeating a run.

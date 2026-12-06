@@ -95,5 +95,6 @@
     "Nominal clock only; no independent logic-analyzer timing in this benchmark",
     "Only this Cortex-M3, LLVM version, dependency set and optimization configurations were measured"
   ],
-  "tls_resolver": "__aeabi_read_tp: two loads and a return; runtime assembly symbol does not declare its size"
+  "tls_resolver": "__aeabi_read_tp: two loads and a return; runtime assembly symbol does not declare its size",
+  "source_commit": "9c27e9671050a0f16bb6cf5a731fac664d0bdc3a"
 }
