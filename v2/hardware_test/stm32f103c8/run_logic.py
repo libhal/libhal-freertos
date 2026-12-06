@@ -29,9 +29,12 @@ def main():
     parser.add_argument("--driver", default="fx2lafw")
     parser.add_argument("--output-directory", type=Path, required=True)
     parser.add_argument("--runs", type=int, default=3)
+    parser.add_argument("--duration-ms", type=int, default=2000)
     args = parser.parse_args()
     if args.runs < 1:
         parser.error("--runs must be positive")
+    if not 1000 <= args.duration_ms <= 10000:
+        parser.error("--duration-ms must be between 1000 and 10000")
     args.output_directory.mkdir(parents=True, exist_ok=True)
     paths = [(args.output_directory / f"logic-run-{index}.sr",
               args.output_directory / f"serial-run-{index}.log",
@@ -52,7 +55,8 @@ def main():
             with log_path.open("w") as log:
                 process = subprocess.Popen([
                     "sigrok-cli", "--driver", args.driver,
-                    "--config", "samplerate=12MHz", "--time", "2000",
+                    "--config", "samplerate=12MHz", "--time", str(
+                        args.duration_ms),
                     "--output-file", str(logic_path)],
                     stdout=log, stderr=subprocess.STDOUT)
                 try:
@@ -63,7 +67,7 @@ def main():
                     text = capture(port, 12)
                     serial_path.write_text(text.replace("\r\n", "\n"),
                                            encoding="utf-8")
-                    process.wait(timeout=10)
+                    process.wait(timeout=args.duration_ms / 1000 + 5)
                     if process.returncode != 0:
                         raise RuntimeError(f"Analyzer failed; see {log_path}")
                     print(f"{logic_path.name}:\n{text}", flush=True)

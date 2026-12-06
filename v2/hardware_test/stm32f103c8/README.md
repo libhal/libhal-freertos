@@ -6,6 +6,9 @@ It targets an STM32F103C8 with 64 KiB flash and 20 KiB RAM, configures the
 It uses USART1 on PA9/PA10 at 115200 baud, 8-N-1. RTS selects BOOT0 and DTR
 controls reset on the serial-bootloader board used for the recorded run.
 
+The separate [TLS benchmark](tls_benchmark/README.md) compares access costs
+for globals, TLS, stack-backed pointers and the waiter lookup on this chip.
+
 This is a board-specific validation app, not a portable driver demo. Its small
 register maps keep the test independent of the platform library. Register
 offsets follow [ST RM0008](https://www.st.com/resource/en/reference_manual/rm0008-.pdf)
