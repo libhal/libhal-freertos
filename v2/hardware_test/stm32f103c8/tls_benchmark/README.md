@@ -201,8 +201,102 @@ guarded TLS. The global/TLS batch functions are 30/40 bytes with `-Os` and
 lookup, so its cost describes that public API rather than a plain TLS load.
 The measurements do not establish performance for other cores, compilers,
 clock/flash settings, interrupt workloads, atomic accesses or other TLS models.
-No logic-analyzer capture is used in this cycle-counter benchmark; nanosecond
-conversions use the nominal MCU clock.
+The earlier DWT-only images use the nominal MCU clock for nanosecond
+conversions. The dedicated capture variant below adds an independent check.
+
+## Logic-analyzer check of isolated accessors
+
+`tls_logic_benchmark` is a separate instrumented executable. It calls the
+`noinline` accessor on every iteration, resolving TLS every time for the TLS
+case. These are groups of isolated calls, not the optimized batch loops above.
+The GPIO stays high around the complete 64- or 256-call window. Its writes
+are outside the simultaneous DWT interval, with synchronization before/after
+the marker stores. Subtracting the two window lengths cancels fixed marker
+and timing overhead:
+
+```text
+nanoseconds per call = (GPIO width for 256 calls - GPIO width for 64 calls)
+                       / 192
+```
+
+HALbord uses D10 for the window and D11 for a calibration gate when SW2 is in
+the tested primary/low position. PA5/PA8 duplicate the window marker and
+PA7/PA1 duplicate the calibration marker, supporting either mux bank. These
+four GPIOs are reserved by this executable. A long calibration gate contains
+32 edges separated by `vTaskDelay(1)` to identify the routing and independently
+measure 31 tick intervals. The analyzer records all 16 channels at 12 MHz.
+
+Six simultaneous UART/logic captures passed: three per build type, each with
+two static tasks, nine accessor cases, five repetitions and two window lengths.
+All 1,080 measured windows matched their UART records and checksums. Each case
+has 30 paired observations per build. Release medians:
+
+| Isolated accessor | DWT cycles per call | DWT time at nominal 72 MHz | Logic analyzer time |
+| --- | ---: | ---: | ---: |
+| Register control | 22 | 305.6 ns | 304.7 ns |
+| Global read | 26 | 361.1 ns | 359.8 ns |
+| Stack-backed pointer read | 22 | 305.6 ns | 304.7 ns |
+| TLS read | 52 | 722.2 ns | 720.1 ns |
+| Cached TLS pointer read | 22 | 305.6 ns | 304.7 ns |
+| Initialized guarded TLS read | 84 | 1,166.7 ns | 1,162.8 ns |
+| Initialized waiter lookup | 103 | 1,430.6 ns | 1,425.8 ns |
+| Global read/modify/write increment | 29 | 402.8 ns | 401.5 ns |
+| TLS read/modify/write increment | 56 | 777.8 ns | 775.2 ns |
+
+Both columns include the accessor call and loop overhead. Across all 540
+paired comparisons, the largest difference from nominal-clock DWT conversion
+was 0.463%. The calibration tick measured a median 996.75 µs on the FX2
+timebase rather than the configured nominal 1,000 µs. This is consistent with
+the same small clock-rate offset seen in the accessor measurements; the FX2
+clock is uncalibrated, so it does not identify which oscillator is responsible.
+
+Applying that separately measured tick ratio to the DWT time conversions gives
+agreement within 0.740 ns per call for every pair, without fitting individual
+access cases. Sampling alone contributes at most about 0.868 ns per call to
+the differenced slope (two 83.33 ns width uncertainties divided by 192).
+That bound excludes clock calibration error and any length-dependent marker
+effect; the measurements are not a claim of traceable sub-nanosecond accuracy.
+
+![Four GPIO windows from the Release capture, aligned to their rising edges](results/2026-12-05-isolated-logic/Release/isolated-read-windows.png)
+
+The plot shows actual sampled GPIO levels from the first task and repetition;
+the table summarizes all repetitions. The longer TLS windows visibly separate
+the accessor costs from the small fixed marker overhead.
+
+The [Release comparison](results/2026-12-05-isolated-logic/Release/comparison.json)
+and [MinSizeRel comparison](results/2026-12-05-isolated-logic/MinSizeRel/comparison.json)
+have adjacent raw `.sr` sessions for PulseView, `events.csv` with edge positions,
+`pairs.csv` with differenced timings, UART logs, disassembly and build metadata.
+These instrumented binaries have different code placement and instrumentation
+from the earlier images; some cycle counts change. The cross-check compares
+the analyzer and DWT readings from the same windows.
+
+### Reproduce the external capture
+
+Build as above, then flash `build/Release/tls_logic_benchmark.bin` using the
+same explicitly selected adapter and bootloader procedure. Close PulseView
+before opening the analyzer from the CLI. Install `pyserial` and `numpy` for
+capture/analysis, and `matplotlib` to regenerate the optional plot. After a
+warm-up reset to drain bootloader serial traffic, capture into a fresh directory:
+
+```sh
+sigrok-cli --driver fx2lafw --show
+python3 -B v2/hardware_test/stm32f103c8/run_logic.py \
+  --port <port> --driver fx2lafw:conn=<connection-from-show> \
+  --output-directory /tmp/tls-logic-Release --runs 3 --duration-ms 3000
+python3 -B v2/hardware_test/stm32f103c8/tls_benchmark/analyze_capture.py \
+  /tmp/tls-logic-Release --build-type Release
+python3 -B v2/hardware_test/stm32f103c8/tls_benchmark/plot_capture.py \
+  /tmp/tls-logic-Release
+```
+
+Repeat with the MinSizeRel image and a separate output directory. Analysis
+requires complete UART records in their expected order, distinct waiters,
+correct checksums and clock registers, a unique calibration gate, and exactly
+180 complete measurement pulses per run. Each pulse maps to a UART measurement.
+It rejects paired slopes that differ from nominal DWT times by more than 2%
+plus 1 ns; the actual differences above are much smaller. Plots use the
+non-interactive Agg renderer and write PNG files without opening GUI windows.
 
 ## Reproduce
 

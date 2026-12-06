@@ -29,7 +29,7 @@ struct rcc_registers
 };
 struct gpio_registers
 {
-  word volatile CRL, CRH;
+  word volatile CRL, CRH, IDR, ODR, BSRR, BRR;
 };
 struct uart_registers
 {
@@ -57,6 +57,8 @@ struct flash_registers
 };
 static_assert(offsetof(rcc_registers, APB2ENR) == 0x18);
 static_assert(offsetof(gpio_registers, CRH) == 0x4);
+static_assert(offsetof(gpio_registers, BSRR) == 0x10);
+static_assert(offsetof(gpio_registers, BRR) == 0x14);
 static_assert(offsetof(uart_registers, CR1) == 0xC);
 static_assert(offsetof(systick_registers, VAL) == 0x8);
 static_assert(offsetof(scb_registers, VTOR) == 0x4);
@@ -71,6 +73,11 @@ auto* const debug = reinterpret_cast<debug_registers*>(0xE000'EDF0);
 auto* const dwt = reinterpret_cast<dwt_registers*>(0xE000'1000);
 auto* const flash = reinterpret_cast<flash_registers*>(0x4002'2000);
 constexpr word cpu_hz = 72'000'000;
+#ifdef BENCHMARK_LOGIC_CAPTURE
+// Duplicate markers across HALbord's mux banks: low D10/D11, high D0/D1.
+constexpr word window_marker = 0x0120;  // PA5 and PA8.
+constexpr word phase_marker = 0x0082;   // PA1 and PA7.
+#endif
 
 void send(char const* p_text)
 {
@@ -125,11 +132,19 @@ timing timed(Operation p_operation)
   word mask;
   __asm volatile("mrs %0, primask\n cpsid i\n dsb\n isb"
                  : "=r"(mask)::"memory");
+#ifdef BENCHMARK_LOGIC_CAPTURE
+  gpioa->BSRR = window_marker;
+  __asm volatile("dsb" ::: "memory");
+#endif
   auto const start = dwt->CYCCNT;
   __asm volatile("" ::: "memory");
   auto const value = p_operation();
   __asm volatile("dsb\n isb" ::: "memory");
   auto const elapsed = dwt->CYCCNT - start;
+#ifdef BENCHMARK_LOGIC_CAPTURE
+  gpioa->BRR = window_marker;
+  __asm volatile("dsb" ::: "memory");
+#endif
   __asm volatile("msr primask, %0" ::"r"(mask) : "memory");
   return { elapsed, value };
 }
@@ -183,6 +198,66 @@ StaticTask_t controls[2];
 TaskHandle_t handles[2];
 word waiter_addresses[2];
 
+#ifdef BENCHMARK_LOGIC_CAPTURE
+void suite(word p_task)
+{
+  auto const identity = 0x110U + (p_task * 0x10U);
+  benchmark::prepare(identity);
+  benchmark::reset(
+    identity);  // Warm runtime-initialized TLS before measurement.
+  auto const waiter = benchmark::read_waiter(nullptr, 0);
+  waiter_addresses[p_task - 1U] = waiter;
+  send("WAITER");
+  field(p_task);
+  field(waiter);
+  send("\r\n");
+  word volatile local = identity;
+  struct test_case
+  {
+    char const* name;
+    benchmark::access access;
+    word volatile* pointer;
+    word initial;
+    bool increments;
+  };
+  test_case const cases[] = {
+    { "register", benchmark::read_register, nullptr, identity, false },
+    { "global", benchmark::read_global, nullptr, 7, false },
+    { "stack_pointer", benchmark::read_pointer, &local, identity, false },
+    { "tls", benchmark::read_tls, nullptr, identity, false },
+    { "cached_tls_pointer",
+      benchmark::read_pointer,
+      benchmark::tls_address(),
+      identity,
+      false },
+    { "guarded_tls",
+      benchmark::read_guarded_tls,
+      nullptr,
+      identity + 100U,
+      false },
+    { "current_waiter", benchmark::read_waiter, nullptr, waiter, false },
+    { "increment_global", benchmark::increment_global, nullptr, 7, true },
+    { "increment_tls", benchmark::increment_tls, nullptr, identity, true },
+  };
+  for (auto const& entry : cases) {
+    for (word sample = 0; sample < 5; ++sample) {
+      for (word count : { 64U, 256U }) {
+        benchmark::reset(identity);
+        local = identity;
+        auto const result =
+          measure_calls(entry.access, count, entry.pointer, identity);
+        auto const expected =
+          (count * entry.initial) +
+          (entry.increments ? (count * (count - 1U)) / 2U : 0U);
+        check(result.checksum == expected);
+        record("LOGIC", p_task, entry.name, "calls", count, sample, result);
+      }
+    }
+  }
+  benchmark::reset(identity);
+  check(benchmark::isolated(identity));
+}
+#else
 void suite(word p_task)
 {
   auto const identity = 0x110U + (p_task * 0x10U);
@@ -325,6 +400,7 @@ void suite(word p_task)
   benchmark::reset(identity);
   check(benchmark::isolated(identity));
 }
+#endif
 
 bool wait_for(word volatile& p_register, word p_mask, word p_value)
 {
@@ -351,6 +427,20 @@ void first(void*)
   field(uart->BRR);
   field(systick->LOAD);
   send("\r\n");
+#ifdef BENCHMARK_LOGIC_CAPTURE
+  // Identify the mux bank and check 31 tick intervals against the FX2 clock.
+  gpioa->BSRR = phase_marker;
+  vTaskDelay(1);
+  for (word index = 0; index < 32; ++index) {
+    if ((index % 2U) == 0U) {
+      gpioa->BSRR = window_marker;
+    } else {
+      gpioa->BRR = window_marker;
+    }
+    vTaskDelay(1);
+  }
+  gpioa->BRR = window_marker | phase_marker;
+#endif
   suite(1);
   xTaskNotifyGive(handles[1]);
   ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
@@ -446,6 +536,11 @@ int main()
   rcc->CFGR = rcc->CFGR & ~0x3FF0U;
   rcc->APB2ENR = rcc->APB2ENR | 0x4004U;
   gpioa->CRH = (gpioa->CRH & ~0xFF0U) | 0x4B0U;
+#ifdef BENCHMARK_LOGIC_CAPTURE
+  gpioa->BRR = window_marker | phase_marker;
+  gpioa->CRL = (gpioa->CRL & ~0xF0F0'00F0U) | 0x2020'0020U;
+  gpioa->CRH = (gpioa->CRH & ~0xFU) | 0x2U;
+#endif
   uart->BRR = (8'000'000U + 57600U) / 115200U;
   uart->CR1 = 0x200CU;
   // RM0008 Rev 21, 3.3.3 and 7.3: configure flash before increasing HCLK.

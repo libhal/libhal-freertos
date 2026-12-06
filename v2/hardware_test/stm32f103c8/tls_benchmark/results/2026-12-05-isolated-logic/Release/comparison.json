@@ -1,0 +1,451 @@
+{
+  "build_type": "Release",
+  "sample_rate_hz": 12000000,
+  "cpu_hz_nominal": 72000000,
+  "runs": [
+    {
+      "session": "logic-run-1.sr",
+      "windows": 180,
+      "mux_select": "low",
+      "window_channel": "D10",
+      "phase_channel": "D11",
+      "sample_count": 36000000,
+      "tick_interval_us": {
+        "count": 31,
+        "min": 996.6666666666666,
+        "median": 996.75,
+        "max": 996.75
+      }
+    },
+    {
+      "session": "logic-run-2.sr",
+      "windows": 180,
+      "mux_select": "low",
+      "window_channel": "D10",
+      "phase_channel": "D11",
+      "sample_count": 36000000,
+      "tick_interval_us": {
+        "count": 31,
+        "min": 996.6666666666666,
+        "median": 996.75,
+        "max": 996.75
+      }
+    },
+    {
+      "session": "logic-run-3.sr",
+      "windows": 180,
+      "mux_select": "low",
+      "window_channel": "D10",
+      "phase_channel": "D11",
+      "sample_count": 36000000,
+      "tick_interval_us": {
+        "count": 31,
+        "min": 996.6666666666666,
+        "median": 996.75,
+        "max": 996.75
+      }
+    }
+  ],
+  "cases": {
+    "register": {
+      "logic_ns_per_call": {
+        "count": 30,
+        "min": 304.25347222222223,
+        "median": 304.6875,
+        "max": 305.12152777777777
+      },
+      "dwt_cycles_per_call": {
+        "count": 30,
+        "min": 22.0,
+        "median": 22.0,
+        "max": 22.0
+      },
+      "dwt_ns_per_call": {
+        "count": 30,
+        "min": 305.55555555555554,
+        "median": 305.55555555555554,
+        "max": 305.55555555555554
+      },
+      "difference_ns": {
+        "count": 30,
+        "min": -1.3020833333333144,
+        "median": -0.8680555555555429,
+        "max": -0.43402777777777146
+      },
+      "inferred_cpu_hz": {
+        "count": 30,
+        "min": 72102418.20768137,
+        "median": 72205128.20512821,
+        "max": 72308131.24108416
+      },
+      "tick_scaled_dwt_ns_per_call": {
+        "count": 30,
+        "min": 304.5625,
+        "median": 304.5625,
+        "max": 304.5625
+      },
+      "tick_scaled_difference_ns": {
+        "count": 30,
+        "min": -0.30902777777777146,
+        "median": 0.125,
+        "max": 0.5590277777777715
+      }
+    },
+    "global": {
+      "logic_ns_per_call": {
+        "count": 30,
+        "min": 359.80902777777777,
+        "median": 359.80902777777777,
+        "max": 360.2430555555556
+      },
+      "dwt_cycles_per_call": {
+        "count": 30,
+        "min": 26.0,
+        "median": 26.0,
+        "max": 26.0
+      },
+      "dwt_ns_per_call": {
+        "count": 30,
+        "min": 361.1111111111111,
+        "median": 361.1111111111111,
+        "max": 361.1111111111111
+      },
+      "difference_ns": {
+        "count": 30,
+        "min": -1.3020833333333144,
+        "median": -1.3020833333333144,
+        "max": -0.8680555555554861
+      },
+      "inferred_cpu_hz": {
+        "count": 30,
+        "min": 72173493.9759036,
+        "median": 72260554.88540411,
+        "max": 72260554.88540411
+      },
+      "tick_scaled_dwt_ns_per_call": {
+        "count": 30,
+        "min": 359.9375,
+        "median": 359.9375,
+        "max": 359.9375
+      },
+      "tick_scaled_difference_ns": {
+        "count": 30,
+        "min": -0.12847222222222854,
+        "median": -0.12847222222222854,
+        "max": 0.30555555555559977
+      }
+    },
+    "stack_pointer": {
+      "logic_ns_per_call": {
+        "count": 30,
+        "min": 304.25347222222223,
+        "median": 304.6875,
+        "max": 305.12152777777777
+      },
+      "dwt_cycles_per_call": {
+        "count": 30,
+        "min": 22.0,
+        "median": 22.0,
+        "max": 22.0
+      },
+      "dwt_ns_per_call": {
+        "count": 30,
+        "min": 305.55555555555554,
+        "median": 305.55555555555554,
+        "max": 305.55555555555554
+      },
+      "difference_ns": {
+        "count": 30,
+        "min": -1.3020833333333144,
+        "median": -0.8680555555555429,
+        "max": -0.43402777777777146
+      },
+      "inferred_cpu_hz": {
+        "count": 30,
+        "min": 72102418.20768137,
+        "median": 72205128.20512821,
+        "max": 72308131.24108416
+      },
+      "tick_scaled_dwt_ns_per_call": {
+        "count": 30,
+        "min": 304.5625,
+        "median": 304.5625,
+        "max": 304.5625
+      },
+      "tick_scaled_difference_ns": {
+        "count": 30,
+        "min": -0.30902777777777146,
+        "median": 0.125,
+        "max": 0.5590277777777715
+      }
+    },
+    "tls": {
+      "logic_ns_per_call": {
+        "count": 30,
+        "min": 719.1840277777778,
+        "median": 720.0520833333334,
+        "max": 720.0520833333334
+      },
+      "dwt_cycles_per_call": {
+        "count": 30,
+        "min": 52.0,
+        "median": 52.0,
+        "max": 52.0
+      },
+      "dwt_ns_per_call": {
+        "count": 30,
+        "min": 722.2222222222222,
+        "median": 722.2222222222222,
+        "max": 722.2222222222222
+      },
+      "difference_ns": {
+        "count": 30,
+        "min": -3.0381944444443434,
+        "median": -2.1701388888888005,
+        "max": -2.1701388888888005
+      },
+      "inferred_cpu_hz": {
+        "count": 30,
+        "min": 72216998.19168173,
+        "median": 72216998.19168173,
+        "max": 72304164.15208207
+      },
+      "tick_scaled_dwt_ns_per_call": {
+        "count": 30,
+        "min": 719.875,
+        "median": 719.875,
+        "max": 719.875
+      },
+      "tick_scaled_difference_ns": {
+        "count": 30,
+        "min": -0.6909722222221717,
+        "median": 0.17708333333337123,
+        "max": 0.17708333333337123
+      }
+    },
+    "cached_tls_pointer": {
+      "logic_ns_per_call": {
+        "count": 30,
+        "min": 304.25347222222223,
+        "median": 304.6875,
+        "max": 305.12152777777777
+      },
+      "dwt_cycles_per_call": {
+        "count": 30,
+        "min": 22.0,
+        "median": 22.0,
+        "max": 22.0
+      },
+      "dwt_ns_per_call": {
+        "count": 30,
+        "min": 305.55555555555554,
+        "median": 305.55555555555554,
+        "max": 305.55555555555554
+      },
+      "difference_ns": {
+        "count": 30,
+        "min": -1.3020833333333144,
+        "median": -0.8680555555555429,
+        "max": -0.43402777777777146
+      },
+      "inferred_cpu_hz": {
+        "count": 30,
+        "min": 72102418.20768137,
+        "median": 72205128.20512821,
+        "max": 72308131.24108416
+      },
+      "tick_scaled_dwt_ns_per_call": {
+        "count": 30,
+        "min": 304.5625,
+        "median": 304.5625,
+        "max": 304.5625
+      },
+      "tick_scaled_difference_ns": {
+        "count": 30,
+        "min": -0.30902777777777146,
+        "median": 0.125,
+        "max": 0.5590277777777715
+      }
+    },
+    "guarded_tls": {
+      "logic_ns_per_call": {
+        "count": 30,
+        "min": 1162.326388888889,
+        "median": 1162.7604166666667,
+        "max": 1163.1944444444446
+      },
+      "dwt_cycles_per_call": {
+        "count": 30,
+        "min": 84.0,
+        "median": 84.0,
+        "max": 84.0
+      },
+      "dwt_ns_per_call": {
+        "count": 30,
+        "min": 1166.6666666666667,
+        "median": 1166.6666666666667,
+        "max": 1166.6666666666667
+      },
+      "difference_ns": {
+        "count": 30,
+        "min": -4.340277777777828,
+        "median": -3.90625,
+        "max": -3.4722222222221717
+      },
+      "inferred_cpu_hz": {
+        "count": 30,
+        "min": 72214925.37313432,
+        "median": 72241881.29899216,
+        "max": 72268857.356236
+      },
+      "tick_scaled_dwt_ns_per_call": {
+        "count": 30,
+        "min": 1162.875,
+        "median": 1162.875,
+        "max": 1162.875
+      },
+      "tick_scaled_difference_ns": {
+        "count": 30,
+        "min": -0.5486111111110858,
+        "median": -0.11458333333325754,
+        "max": 0.31944444444457076
+      }
+    },
+    "current_waiter": {
+      "logic_ns_per_call": {
+        "count": 30,
+        "min": 1425.3472222222224,
+        "median": 1425.78125,
+        "max": 1426.2152777777776
+      },
+      "dwt_cycles_per_call": {
+        "count": 30,
+        "min": 103.0,
+        "median": 103.0,
+        "max": 103.0
+      },
+      "dwt_ns_per_call": {
+        "count": 30,
+        "min": 1430.5555555555557,
+        "median": 1430.5555555555557,
+        "max": 1430.5555555555557
+      },
+      "difference_ns": {
+        "count": 30,
+        "min": -5.2083333333332575,
+        "median": -4.774305555555657,
+        "max": -4.340277777778056
+      },
+      "inferred_cpu_hz": {
+        "count": 30,
+        "min": 72219111.38161899,
+        "median": 72241095.89041096,
+        "max": 72263093.78806333
+      },
+      "tick_scaled_dwt_ns_per_call": {
+        "count": 30,
+        "min": 1425.90625,
+        "median": 1425.90625,
+        "max": 1425.90625
+      },
+      "tick_scaled_difference_ns": {
+        "count": 30,
+        "min": -0.5590277777776009,
+        "median": -0.125,
+        "max": 0.30902777777760093
+      }
+    },
+    "increment_global": {
+      "logic_ns_per_call": {
+        "count": 30,
+        "min": 401.0416666666667,
+        "median": 401.4756944444444,
+        "max": 401.90972222222223
+      },
+      "dwt_cycles_per_call": {
+        "count": 30,
+        "min": 29.0,
+        "median": 29.0,
+        "max": 29.0
+      },
+      "dwt_ns_per_call": {
+        "count": 30,
+        "min": 402.77777777777777,
+        "median": 402.77777777777777,
+        "max": 402.77777777777777
+      },
+      "difference_ns": {
+        "count": 30,
+        "min": -1.7361111111110858,
+        "median": -1.3020833333333712,
+        "max": -0.8680555555555429
+      },
+      "inferred_cpu_hz": {
+        "count": 30,
+        "min": 72155507.55939525,
+        "median": 72233513.51351352,
+        "max": 72311688.3116883
+      },
+      "tick_scaled_dwt_ns_per_call": {
+        "count": 30,
+        "min": 401.46875,
+        "median": 401.46875,
+        "max": 401.46875
+      },
+      "tick_scaled_difference_ns": {
+        "count": 30,
+        "min": -0.4270833333333144,
+        "median": 0.006944444444400233,
+        "max": 0.44097222222222854
+      }
+    },
+    "increment_tls": {
+      "logic_ns_per_call": {
+        "count": 30,
+        "min": 775.1736111111112,
+        "median": 775.1736111111112,
+        "max": 775.6076388888888
+      },
+      "dwt_cycles_per_call": {
+        "count": 30,
+        "min": 56.0,
+        "median": 56.0,
+        "max": 56.0
+      },
+      "dwt_ns_per_call": {
+        "count": 30,
+        "min": 777.7777777777778,
+        "median": 777.7777777777778,
+        "max": 777.7777777777778
+      },
+      "difference_ns": {
+        "count": 30,
+        "min": -2.6041666666666288,
+        "median": -2.6041666666666288,
+        "max": -2.170138888889028
+      },
+      "inferred_cpu_hz": {
+        "count": 30,
+        "min": 72201454.95243426,
+        "median": 72241881.29899216,
+        "max": 72241881.29899216
+      },
+      "tick_scaled_dwt_ns_per_call": {
+        "count": 30,
+        "min": 775.25,
+        "median": 775.25,
+        "max": 775.25
+      },
+      "tick_scaled_difference_ns": {
+        "count": 30,
+        "min": -0.07638888888880047,
+        "median": -0.07638888888880047,
+        "max": 0.35763888888880047
+      }
+    }
+  },
+  "slope_definition": "(width_at_256 - width_at_64) / 192; includes isolated accessor calls and loop",
+  "sampling_uncertainty_ns_per_call_bound": 0.8680555555555555,
+  "tick_scaling_definition": "DWT nominal ns multiplied by the separately captured median tick interval / 1000 us; both then use the uncalibrated FX2 timebase",
+  "clock_calibration": "FX2 independent clock is uncalibrated"
+}

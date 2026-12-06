@@ -121,5 +121,6 @@
     "serial-run-2.log": "65e4f56a0586658126e34671bfcbcecd741c4a3761a23d9d647dad2dd6d64aa2",
     "serial-run-3.log": "65e4f56a0586658126e34671bfcbcecd741c4a3761a23d9d647dad2dd6d64aa2"
   },
-  "capture_normalization": "UART CRLF line endings normalized to LF; diagnostic lines otherwise unchanged"
+  "capture_normalization": "UART CRLF line endings normalized to LF; diagnostic lines otherwise unchanged",
+  "source_commit": "26c24603c29a9c34409b5244a966bafff71c94be"
 }

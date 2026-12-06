@@ -122,5 +122,6 @@
       "usart_brr": "0x00000271",
       "systick_load": "0x0001193F"
     }
-  ]
+  ],
+  "source_commit": "131a0aad467d60351462084be8255d3b52ebb232"
 }

@@ -1,0 +1,138 @@
+{
+  "result": "PASS",
+  "recorded_date": "2026-12-05",
+  "target": "STM32F103C8 Cortex-M3, 64 KiB flash, 20 KiB RAM",
+  "compiler": "clang version 23.1.0",
+  "build_type": "MinSizeRel",
+  "benchmark_flags": "-stdlib=libc++ -flto  -ffunction-sections  -fdata-sections  -target armv7m-none-eabi -mcpu=cortex-m3 -mfloat-abi=soft -fno-c++-static-destructors -Os -DNDEBUG -std=c++23 -fno-rtti -Qunused-arguments -fno-lto",
+  "lto_scope": "Benchmark translation units disable LTO; dependencies retain their packaged compilation settings",
+  "cpu_hz_nominal": 72000000,
+  "flash_wait_states": 2,
+  "flash_prefetch": true,
+  "timer": "DWT CYCCNT",
+  "interrupt_policy": "Save PRIMASK; mask interrupts only during timing; restore original PRIMASK before UART output",
+  "task_allocation": "Two static benchmark tasks and a static idle task",
+  "package_references": [
+    "freertos/10.6.0#3312474383a6e1197cf7a9a694f24589:b617c9aa62fd09f53d393c8b618e56c65385de28#6474420386954984e1e8041f3a754b36",
+    "libhal-freertos/2.0.0-alpha.1#af942a398a1224f2b491d56be0fe6e7c:a9d2885df600b9ac1e59e23caa9ac03e32d44147#e792a622d9ed295704311d6083702e6d",
+    "libhal-util/6.0.0-alpha.17#ebad9a437f55c74cef8febd6b7694603:1b43f3e2036f28452926646f3be80fd9a09c9d29#4f33870e1ad77324d0ca0817b8a554d7",
+    "libhal/5.0.0-alpha.30#89665ee2c39e3d92c4e2e8c7d6f84c0f:53df726cf0c06b85de5bd45a11bc6277d8404be3#510b38feee3410aed691ff1065d9a7a1",
+    "llvm-toolchain/23#f9026d08984b5628d83b8221ceea3c7a:d2863177d3db0eb7f35c3addb3e0edc055d673bb#0cd85c3f166e8c04d71f0e870398d9e9"
+  ],
+  "firmware_bytes": 16468,
+  "firmware_sha256": "f560a83e5e04aeb2201284351a766893442e30a1242d39805d6f7d38346be906",
+  "source_sha256": {
+    "CMakeLists.txt": "f95833bb702a74fb82b16477429eed7c6752c6b8c4c8fdc801d838d20d15050e",
+    "conanfile.py": "be7f7bc3f0fd35a1e8b4753f217250fe17f22e343d3b04484e3724c463110b58",
+    "run_serial.py": "e0af17a4737fce8f0538faf9f1b610264f7d7833249e6e877c7b16824a38c3e7",
+    "tls_benchmark/main.cpp": "e73e1fe9d9179e69e0150a4e66641d3e22e6b2c3431471b0034f4c41d92f4985",
+    "tls_benchmark/access.cpp": "2b1931a34049a3fb84507b0762a2985c50ede90cf25507e776646d7c348bf58d",
+    "tls_benchmark/access.hpp": "fc30b0a34f6b65ffa8b81435bda42bb6dbb6569b29d28f48a34d9c2106e39bff",
+    "tls_benchmark/analyze.py": "e124387363c3bdc47fdda20ea7f7de49b130f475c939bb987c7917173dccf459",
+    "run_logic.py": "87cc522cd0775e1a0132b0280d225c862ac3aba87f92752772b07331679e826a",
+    "tls_benchmark/analyze_capture.py": "29153a7f8c989c1a7f1a2e3211a0d020d0160ccd7ef08ad4e272195784109bdd",
+    "tls_benchmark/plot_capture.py": "c67b1c2d360b4e60b4070b74449b351b2125cee1d6fc71cf75125306d2878db6"
+  },
+  "sections_bytes": {
+    ".boot_flash": 64,
+    ".text": 11344,
+    ".except_ordered": 112,
+    ".except_unordered": 352,
+    ".rodata": 540,
+    ".data": 16,
+    ".tdata": 8,
+    ".tbss": 21,
+    ".bss": 11040,
+    ".heap": 0,
+    ".stack": 2048
+  },
+  "functions_bytes": {
+    "(anonymous namespace)::measure_calls(unsigned int (*)(unsigned int volatile*, unsigned int), unsigned int, unsigned int volatile*, unsigned int)": 140,
+    "hal::v5::freertos::task_waiter@hal.freertos::current()": 84,
+    "hal::v5::current_waiter@hal()": 20,
+    "benchmark::read_global(unsigned int volatile*, unsigned int)": 12,
+    "benchmark::read_waiter(unsigned int volatile*, unsigned int)": 4,
+    "benchmark::tls_address()": 16,
+    "benchmark::(anonymous namespace)::runtime_seed()": 12,
+    "benchmark::read_pointer(unsigned int volatile*, unsigned int)": 4,
+    "benchmark::increment_tls(unsigned int volatile*, unsigned int)": 24,
+    "benchmark::read_register(unsigned int volatile*, unsigned int)": 4,
+    "benchmark::increment_global(unsigned int volatile*, unsigned int)": 16,
+    "benchmark::read_guarded_tls(unsigned int volatile*, unsigned int)": 56,
+    "benchmark::reset(unsigned int)": 100,
+    "benchmark::prepare(unsigned int)": 40,
+    "benchmark::isolated(unsigned int)": 104,
+    "benchmark::read_tls(unsigned int volatile*, unsigned int)": 16
+  },
+  "capture_sha256": {
+    "access-disassembly.txt": "c27a7523f331f8575cf71ba1f1f9b5c6470fdbef6527a3f36c804cc8616fd1f2",
+    "comparison.json": "a1269e983f31c6cf1a69a3404dc5f85c003e49417c1a2127874d1b55d9e274fb",
+    "events.csv": "3ad93365935b2cd064f9976634eef2ac19f9a87e6a6d6cea7cac519dde084674",
+    "logic-run-1.sr": "f5f3d961374efed2e579f5f6a6bf0863148503c2a5ade51fa5169332560392e0",
+    "logic-run-2.sr": "629a2120bdbeba4f49e33b38c66676a32494401e476c259f7e511f76104db4e5",
+    "logic-run-3.sr": "92c413537022fa3582de768b8a2748f7f279bf4d94e43c6d40327d1eba8c8cbe",
+    "pairs.csv": "39e019c0e1330559e1575b692945abefb6752f0b55f31271a6b849dd9a6ebdef",
+    "serial-run-1.log": "b69ceee7e72ba0c9f3480671cc6ccaae3eeb33476a995ec88497ed4cf7daabed",
+    "serial-run-2.log": "b69ceee7e72ba0c9f3480671cc6ccaae3eeb33476a995ec88497ed4cf7daabed",
+    "serial-run-3.log": "b69ceee7e72ba0c9f3480671cc6ccaae3eeb33476a995ec88497ed4cf7daabed"
+  },
+  "capture_normalization": "UART CRLF normalized to LF; diagnostic lines otherwise unchanged",
+  "limitations": [
+    "Separate instrumented binary: GPIO wrapping and code placement can change costs relative to earlier DWT-only images",
+    "Per-call slopes include loop and indirect accessor-call overhead; increments are read-modify-write operations",
+    "GPIO markers bracket the complete 64/256-call window; fixed overhead is cancelled by differencing",
+    "DWT times use nominal 72 MHz; independent FX2 timebase is uncalibrated",
+    "Tick-scaled comparison uses a separate 1 kHz calibration phase, not a fit to the access timings",
+    "Sampling-only per-call error bound excludes clock calibration error and any length-dependent instrumentation effect",
+    "Interrupts are masked inside windows; no context-switch or real-time latency claim"
+  ],
+  "tls_resolver": "__aeabi_read_tp: two loads and a return; runtime assembly symbol does not declare its size",
+  "clock_source": "8 MHz external resonator, HSE /1, PLL x9; AHB /1, APB1 /2, APB2 /1, ADC /6",
+  "clock_registers": [
+    {
+      "run": "serial-run-1",
+      "rcc_cr": "0x03036183",
+      "rcc_cfgr": "0x001D840A",
+      "flash_acr": "0x00000032",
+      "usart_brr": "0x00000271",
+      "systick_load": "0x0001193F"
+    },
+    {
+      "run": "serial-run-2",
+      "rcc_cr": "0x03036183",
+      "rcc_cfgr": "0x001D840A",
+      "flash_acr": "0x00000032",
+      "usart_brr": "0x00000271",
+      "systick_load": "0x0001193F"
+    },
+    {
+      "run": "serial-run-3",
+      "rcc_cr": "0x03036183",
+      "rcc_cfgr": "0x001D840A",
+      "flash_acr": "0x00000032",
+      "usart_brr": "0x00000271",
+      "systick_load": "0x0001193F"
+    }
+  ],
+  "executable": "tls_logic_benchmark",
+  "benchmark_defines": "-DBENCHMARK_BUILD_TYPE=\\\"MinSizeRel\\\" -DBENCHMARK_LOGIC_CAPTURE=1 -D_LIBCPP_HAS_NO_THREADS=1",
+  "analyzer": {
+    "driver": "fx2lafw",
+    "device": "Cypress FX2 with 16 channels",
+    "sample_rate_hz": 12000000,
+    "duration_ms": 3000,
+    "clock_calibration": "uncalibrated",
+    "window_channel": "D10",
+    "phase_channel": "D11",
+    "mux_select": "low (SW2 primary)"
+  },
+  "validation": {
+    "uart_runs": 3,
+    "logic_sessions": 3,
+    "isolated_windows_per_run": 180,
+    "paired_64_256_observations": 270,
+    "calibration_edges_per_run": 32,
+    "checksums_and_task_isolation": "PASS",
+    "pulse_count_order_and_dwt_comparison": "PASS"
+  }
+}
