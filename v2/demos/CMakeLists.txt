@@ -21,6 +21,7 @@ find_package(libhal-util REQUIRED)
 find_package(libhal-arm-mcu REQUIRED)
 find_package(libhal-freertos REQUIRED)
 find_package(freertos CONFIG REQUIRED)
+find_package(libexcept REQUIRED)
 
 libhal_project_init()
 
@@ -36,6 +37,7 @@ target_sources(freertos_demo PRIVATE
 target_compile_features(freertos_demo PRIVATE cxx_std_23)
 target_link_libraries(freertos_demo PRIVATE
     libhal::libhal libhal::util libhal::arm-mcu libhal::freertos freertos
+    libexcept::libexcept
 )
 libhal_apply_compile_options(freertos_demo)
 libhal_create_hex_file_from(freertos_demo)

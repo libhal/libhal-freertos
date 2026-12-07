@@ -40,6 +40,7 @@ class Demos(ConanFile):
             "libhal-freertos/latest",
             options={"freertos_version": str(self.options.freertos_version)})
         self.requires(f"freertos/{self.options.freertos_version}")
+        self.requires("libexcept/[>=0.1.14 <0.2]")
 
     def build_requirements(self):
         self.tool_requires("cmake/[^4.5.0]")

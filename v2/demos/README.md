@@ -43,6 +43,16 @@ linking do not verify peripheral timing or scheduler behavior on hardware.
   advance, demonstrating that both tasks continue to run. The demo stops with
   a `FAIL` message if a notification times out, a timer interval falls outside
   95–500 ms, or the blinker stops advancing.
+- Two more static tasks at the same priority throw and catch `hal::io_error`
+  in a loop, using [libexcept](https://github.com/libhal/libexcept) as the
+  exception runtime. A destructor yields while each exception propagates, and
+  each handler blocks for a tick, so the tasks switch in the middle of every
+  throw and every catch. Each task checks that it caught its own exception;
+  the `PASS` line shows both tasks' counts. The demo stops with a `FAIL`
+  message if a task catches another task's exception or stops catching.
+- libexcept keeps its exception state in each task's TLS block. `main.cpp`
+  gives each task two 64-byte slots in TLS for thrown exceptions, so tasks
+  never share exception memory.
 - The platform installs the SVC and PendSV vectors and supplies
   `vPortSetupTimerInterrupt()`. That hook configures the libhal SysTick driver
   at `configTICK_RATE_HZ`, then routes SysTick directly to the FreeRTOS handler.

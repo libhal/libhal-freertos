@@ -27,8 +27,8 @@ namespace {
 // Stacks include the executable's entire picolibc TLS image and normal calls.
 // Every task, including idle, uses application-owned static storage.
 constexpr std::size_t stack_words = 768;
-std::array<std::array<StackType_t, stack_words>, 2> stacks{};
-std::array<StaticTask_t, 2> controls{};
+std::array<std::array<StackType_t, stack_words>, 4> stacks{};
+std::array<StaticTask_t, 4> controls{};
 std::atomic<std::uint32_t> blinks = 0;
 
 void blinker(void*)
@@ -40,6 +40,53 @@ void blinker(void*)
     blinks.fetch_add(1, std::memory_order_relaxed);
     // This automatically gets the calling task's TLS waiter and blocks it.
     hal::sleep_for(500ms);
+  }
+}
+
+// Catches by each thrower task of its own exception
+std::array<std::atomic<std::uint32_t>, 2> own_catches{};
+// Catches of another task's exception, or of an unexpected type
+std::atomic<std::uint32_t> wrong_catches = 0;
+
+struct unwind_guard
+{
+  ~unwind_guard()
+  {
+    // Yield while the exception is propagating, so the other task throws
+    // and unwinds in between.
+    taskYIELD();
+  }
+};
+
+[[gnu::noinline]] void throw_from(void const* p_instance)
+{
+  unwind_guard guard;
+  throw hal::io_error(p_instance);
+}
+
+// Two of these run at the same priority and switch in the middle of every
+// throw and every handler. Each checks that it catches its own exception,
+// which libexcept keeps apart in each task's TLS.
+void thrower(void* p_index)
+{
+  auto const index = reinterpret_cast<std::uintptr_t>(p_index);
+  // The task's own control block identifies its exceptions
+  auto const* const own = &controls[2 + index];
+  while (true) {
+    try {
+      throw_from(own);
+    } catch (hal::io_error const& p_error) {
+      // Block inside the handler, so the other task runs while this one has a
+      // caught exception
+      vTaskDelay(1);
+      if (p_error.instance() == own) {
+        own_catches[index].fetch_add(1, std::memory_order_relaxed);
+      } else {
+        wrong_catches.fetch_add(1, std::memory_order_relaxed);
+      }
+    } catch (...) {
+      wrong_catches.fetch_add(1, std::memory_order_relaxed);
+    }
   }
 }
 
@@ -67,6 +114,7 @@ void timer_worker(void*)
   hal::write(*console, "FreeRTOS + libhal v5: static tasks, TLS waiters\r\n");
 
   auto previous_blinks = blinks.load(std::memory_order_relaxed);
+  std::array<std::uint32_t, 2> previous_catches{};
   while (true) {
     auto const start = clock->uptime();
     {
@@ -95,11 +143,26 @@ void timer_worker(void*)
         std::terminate();
       }
       previous_blinks = current_blinks;
-      hal::print<96>(
-        *console,
-        "PASS timer ISR -> task notification: wakeups=%lu blinks=%lu\r\n",
-        static_cast<unsigned long>(wakeups),
-        static_cast<unsigned long>(current_blinks));
+      if (wrong_catches.load(std::memory_order_relaxed) != 0) {
+        hal::write(*console, "FAIL a task caught another task's exception\r\n");
+        std::terminate();
+      }
+      std::array<std::uint32_t, 2> catches{};
+      for (std::size_t i = 0; i < catches.size(); i++) {
+        catches[i] = own_catches[i].load(std::memory_order_relaxed);
+        if (catches[i] == previous_catches[i]) {
+          hal::write(*console, "FAIL thrower task did not run\r\n");
+          std::terminate();
+        }
+      }
+      previous_catches = catches;
+      hal::print<128>(*console,
+                      "PASS timer ISR -> task notification: wakeups=%lu "
+                      "blinks=%lu catches=%lu/%lu\r\n",
+                      static_cast<unsigned long>(wakeups),
+                      static_cast<unsigned long>(current_blinks),
+                      static_cast<unsigned long>(catches[0]),
+                      static_cast<unsigned long>(catches[1]));
     }
   }
 }
@@ -122,7 +185,22 @@ void application()
                                         2,
                                         stacks[1].data(),
                                         &controls[1]);
-  if ((blink == nullptr) or (worker == nullptr)) {
+  auto const thrower0 = xTaskCreateStatic(thrower,
+                                          "thrower0",
+                                          stacks[2].size(),
+                                          reinterpret_cast<void*>(0),
+                                          1,
+                                          stacks[2].data(),
+                                          &controls[2]);
+  auto const thrower1 = xTaskCreateStatic(thrower,
+                                          "thrower1",
+                                          stacks[3].size(),
+                                          reinterpret_cast<void*>(1),
+                                          1,
+                                          stacks[3].data(),
+                                          &controls[3]);
+  if ((blink == nullptr) or (worker == nullptr) or (thrower0 == nullptr) or
+      (thrower1 == nullptr)) {
     std::terminate();
   }
   vTaskStartScheduler();
