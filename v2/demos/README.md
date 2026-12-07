@@ -26,7 +26,8 @@ LLVM/Clang is the supported compiler. To test the retained kernel, create
 `-o freertos_version=10.6.0` when creating the waiter provider and building the
 demo.
 
-The `freertos_demo` ELF, `.hex`, and `.bin` are written under
+The `freertos_demo` and `exception_test` ELF, `.hex`, and `.bin`
+files are written under
 `v2/demos/build/stm32f103c8-clang-23-11.3.3/MinSizeRel/`.
 Use the MCU profile's flash layout when programming the board. Compilation and
 linking do not verify peripheral timing or scheduler behavior on hardware.
@@ -55,6 +56,23 @@ are static. Stack sizes include room for picolibc TLS; increase them if the
 application's TLS image or stack use grows. There are no dynamically created
 tasks. The demo uses the default kernel configuration, including its normal
 non-tickless idle behavior.
+
+## Exception test
+
+`exception_test`, in [`exceptions/`](exceptions), checks that
+[libexcept](https://github.com/libhal/libexcept) keeps each task's exceptions
+apart. It shares `main.cpp` and the platform file with `freertos_demo`.
+
+- Two tasks at the same priority throw and catch `hal::io_error` in a loop. A
+  destructor yields while each exception propagates, and each handler blocks
+  for a tick, so the tasks switch in the middle of every throw and every
+  catch. Each task checks that it caught its own exception.
+- A reporter task prints `PASS catches=<task 0>/<task 1>` every second. It
+  prints `FAIL` and stops if a task catches another task's exception or stops
+  catching.
+- libexcept keeps its exception state in each task's TLS block.
+  `exceptions/allocator.cpp` gives each task two 64-byte slots in TLS for
+  thrown exceptions, so tasks never share exception memory.
 
 The v1 demos, including LPC4078, remain in [`../../v1/demos`](../../v1/demos).
 LPC40 drivers have not yet been ported to ARM MCU v2; STM32F103C8 is the currently
