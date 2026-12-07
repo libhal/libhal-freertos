@@ -43,22 +43,22 @@ libhal_create_hex_file_from(freertos_demo)
 libhal_create_binary_file_from(freertos_demo)
 libhal_print_size_of(freertos_demo)
 
-add_executable(freertos_libexcept_demo)
-target_sources(freertos_libexcept_demo PRIVATE
+add_executable(exception_test)
+target_sources(exception_test PRIVATE
     FILE_SET CXX_MODULES FILES resource_list.cppm
 )
-target_sources(freertos_libexcept_demo PRIVATE
+target_sources(exception_test PRIVATE
     main.cpp
-    exception_allocator.cpp
+    exceptions/allocator.cpp
     platforms/stm32f103c8.cpp
-    applications/freertos_libexcept.cpp
+    exceptions/application.cpp
 )
-target_compile_features(freertos_libexcept_demo PRIVATE cxx_std_23)
-target_link_libraries(freertos_libexcept_demo PRIVATE
+target_compile_features(exception_test PRIVATE cxx_std_23)
+target_link_libraries(exception_test PRIVATE
     libhal::libhal libhal::util libhal::arm-mcu libhal::freertos freertos
     libexcept::libexcept
 )
-libhal_apply_compile_options(freertos_libexcept_demo)
-libhal_create_hex_file_from(freertos_libexcept_demo)
-libhal_create_binary_file_from(freertos_libexcept_demo)
-libhal_print_size_of(freertos_libexcept_demo)
+libhal_apply_compile_options(exception_test)
+libhal_create_hex_file_from(exception_test)
+libhal_create_binary_file_from(exception_test)
+libhal_print_size_of(exception_test)
