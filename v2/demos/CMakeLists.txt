@@ -37,9 +37,28 @@ target_sources(freertos_demo PRIVATE
 target_compile_features(freertos_demo PRIVATE cxx_std_23)
 target_link_libraries(freertos_demo PRIVATE
     libhal::libhal libhal::util libhal::arm-mcu libhal::freertos freertos
-    libexcept::libexcept
 )
 libhal_apply_compile_options(freertos_demo)
 libhal_create_hex_file_from(freertos_demo)
 libhal_create_binary_file_from(freertos_demo)
 libhal_print_size_of(freertos_demo)
+
+add_executable(freertos_libexcept_demo)
+target_sources(freertos_libexcept_demo PRIVATE
+    FILE_SET CXX_MODULES FILES resource_list.cppm
+)
+target_sources(freertos_libexcept_demo PRIVATE
+    main.cpp
+    exception_allocator.cpp
+    platforms/stm32f103c8.cpp
+    applications/freertos_libexcept.cpp
+)
+target_compile_features(freertos_libexcept_demo PRIVATE cxx_std_23)
+target_link_libraries(freertos_libexcept_demo PRIVATE
+    libhal::libhal libhal::util libhal::arm-mcu libhal::freertos freertos
+    libexcept::libexcept
+)
+libhal_apply_compile_options(freertos_libexcept_demo)
+libhal_create_hex_file_from(freertos_libexcept_demo)
+libhal_create_binary_file_from(freertos_libexcept_demo)
+libhal_print_size_of(freertos_libexcept_demo)
