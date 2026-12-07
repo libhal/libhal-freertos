@@ -1,0 +1,66 @@
+{
+  "source_commit": "71b4023063028ea6d883dfb7dd8b56dbad3367d9",
+  "firmware_sha256": "7a801f9e4e97125a161ba85bb7c8758c9217b7ebdb766d988fcbe30c6186a7f0",
+  "firmware_bytes": 32136,
+  "kernel_version": "11.3.3",
+  "compiler_profile": "hal/tc/llvm-23",
+  "mcu_profile": "hal/mcu/stm32f103c8",
+  "build_type": "MinSizeRel",
+  "dependencies": {
+    "freertos": "11.3.3#36f01dc8fba08e7cf101709001cfb442",
+    "libhal": "5.0.0-alpha.30#89665ee2c39e3d92c4e2e8c7d6f84c0f",
+    "libhal-arm-mcu": "2.0.0-alpha.6#d7c27581d373964bc025b713ae72f6f7",
+    "libhal-freertos": "latest#af942a398a1224f2b491d56be0fe6e7c",
+    "libhal-util": "6.0.0-alpha.17#ebad9a437f55c74cef8febd6b7694603"
+  },
+  "compiler": "Clang 23.1.0",
+  "target": "STM32F103C8",
+  "clock": "8 MHz HSI (nominal)",
+  "flash_verification_passed": true,
+  "passed": true,
+  "startup_runs": 3,
+  "sustained_capture_seconds": 60.04858279199834,
+  "observed_timer_completions": 950,
+  "progress_reports": 95,
+  "captures": [
+    {
+      "capture": "startup-1",
+      "reports": 12,
+      "first_wakeups": 10,
+      "last_wakeups": 120,
+      "first_blinks": 3,
+      "last_blinks": 25
+    },
+    {
+      "capture": "startup-2",
+      "reports": 12,
+      "first_wakeups": 10,
+      "last_wakeups": 120,
+      "first_blinks": 3,
+      "last_blinks": 25
+    },
+    {
+      "capture": "startup-3",
+      "reports": 12,
+      "first_wakeups": 10,
+      "last_wakeups": 120,
+      "first_blinks": 3,
+      "last_blinks": 25
+    },
+    {
+      "capture": "sustained",
+      "reports": 59,
+      "first_wakeups": 130,
+      "last_wakeups": 710,
+      "first_blinks": 27,
+      "last_blinks": 143
+    }
+  ],
+  "host_report_intervals_ms": {
+    "count": 91,
+    "minimum": 1005.673083000147,
+    "mean": 1007.454323714278,
+    "median": 1007.4893339988193,
+    "maximum": 1009.5254580010078
+  }
+}

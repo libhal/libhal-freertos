@@ -1,0 +1,13 @@
+FreeRTOS + libhal v5: static tasks, TLS waiters
+PASS timer ISR -> task notification: wakeups=10 blinks=3
+PASS timer ISR -> task notification: wakeups=20 blinks=5
+PASS timer ISR -> task notification: wakeups=30 blinks=7
+PASS timer ISR -> task notification: wakeups=40 blinks=9
+PASS timer ISR -> task notification: wakeups=50 blinks=11
+PASS timer ISR -> task notification: wakeups=60 blinks=13
+PASS timer ISR -> task notification: wakeups=70 blinks=15
+PASS timer ISR -> task notification: wakeups=80 blinks=17
+PASS timer ISR -> task notification: wakeups=90 blinks=19
+PASS timer ISR -> task notification: wakeups=100 blinks=21
+PASS timer ISR -> task notification: wakeups=110 blinks=23
+PASS timer ISR -> task notification: wakeups=120 blinks=25
