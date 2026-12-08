@@ -1,5 +1,12 @@
 # STM32F103C8 TLS and waiter validation
 
+> [!NOTE]
+> **AI authorship:** The test code, analysis, and documentation in this suite
+> were generated and written by **GPT Sol (OpenAI)**, not the repository
+> maintainer. The maintainer has not thoroughly reviewed the analysis.
+>
+> **Notice date: 2026-12-06.** Original test and capture dates are unchanged.
+
 Standalone LLVM/Clang hardware test for the libhal v5 FreeRTOS waiter provider.
 It targets an STM32F103C8 with 64 KiB flash and 20 KiB RAM, configures the
 8 MHz HSI clock, and supplies the application-owned 1 kHz SysTick setup.

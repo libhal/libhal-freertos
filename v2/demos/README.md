@@ -1,5 +1,12 @@
 # FreeRTOS with libhal v5
 
+> [!NOTE]
+> **AI authorship:** The test code, analysis, and documentation in this suite
+> were generated and written by **GPT Sol (OpenAI)**, not the repository
+> maintainer. The maintainer has not thoroughly reviewed the analysis.
+>
+> **Notice date: 2026-12-06.** Original test and capture dates are unchanged.
+
 This standalone application demonstrates the packaged kernel with the libhal v5
 module APIs and `hal.freertos` waiter provider on an **STM32F103C8**. It uses the
 board's current CPU clock (8 MHz HSI after reset); the kernel contains no CPU

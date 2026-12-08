@@ -1,3 +1,8 @@
+# Generated and written by GPT Sol (OpenAI).
+# AI authorship notice added: 2026-12-06.
+# The repository maintainer did not write this material and has not
+# thoroughly reviewed its analysis.
+
 # Copyright 2026 Khalil Estell and the libhal contributors
 #
 # Licensed under the Apache License, Version 2.0 (the "License");

@@ -1,5 +1,12 @@
 # STM32F103C8 native TLS benchmark
 
+> [!NOTE]
+> **AI authorship:** The test code, analysis, and documentation in this suite
+> were generated and written by **GPT Sol (OpenAI)**, not the repository
+> maintainer. The maintainer has not thoroughly reviewed the analysis.
+>
+> **Notice date: 2026-12-06.** Original test and capture dates are unchanged.
+
 At the STM32F103C8's maximum 72 MHz, the measured isolated TLS accessor costs
 52 cycles, including the benchmark loop and call overhead. Its premium over
 globals is 26–27 cycles, or about 361–375 ns. The initialized waiter lookup
