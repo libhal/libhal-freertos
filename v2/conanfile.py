@@ -30,7 +30,7 @@ class FreeRTOSIntegration(ConanFile):
     package_type = "static-library"
     settings = "os", "arch", "compiler", "build_type"
     options = {"freertos_version": ["ANY"]}
-    default_options = {"freertos_version": "10.6.0"}
+    default_options = {"freertos_version": "11.3.3"}
     exports_sources = "CMakeLists.txt", "modules/*", "tests/*"
 
     def set_version(self):

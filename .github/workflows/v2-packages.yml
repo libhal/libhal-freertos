@@ -1,0 +1,73 @@
+# Copyright 2026 Khalil Estell and the libhal contributors
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: 📦 v2 Packages
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/v2-packages.yml"
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  llvm:
+    if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/2.')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CONAN_NON_INTERACTIVE: "1"
+      PACKAGE_VERSION: ${{ github.event_name == 'pull_request' && 'latest' || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Conan and libhal profiles
+        run: |
+          pip install "conan==2.33.0"
+          conan profile detect
+          conan config install https://github.com/libhal/conan-config2.git
+          conan hal setup
+      - name: Build LLVM 23 packages
+        env:
+          BUILD_TYPES: ${{ github.event_name == 'pull_request' && 'MinSizeRel' || 'Debug MinSizeRel Release' }}
+        run: |
+          for arch in cortex-m3 cortex-m4 cortex-m4f; do
+            for build_type in $BUILD_TYPES; do
+              echo "::group::LLVM 23 / $arch / $build_type"
+              if ! conan create v2 --version="$PACKAGE_VERSION" \
+                --build=missing --build="libhal-freertos/*" \
+                -pr:h hal/tc/llvm-23 -pr:h "hal/bare/$arch" \
+                -s:h "build_type=$build_type" \
+                -c "tools.cmake.cmake_layout:test_folder=$RUNNER_TEMP/consumer-$arch-$build_type"; then
+                echo "::endgroup::"
+                echo "::error::Package failed: $arch / $build_type"
+                exit 1
+              fi
+              echo "::endgroup::"
+            done
+          done
+      - name: Publish packages
+        if: github.event_name != 'pull_request'
+        env:
+          CONAN_LOGIN_USERNAME_LIBHAL: ${{ secrets.JFROG_LIBHAL_TRUNK_ID_TOKEN_USER }}
+          CONAN_PASSWORD_LIBHAL: ${{ secrets.JFROG_LIBHAL_TRUNK_ID_TOKEN }}
+        run: |
+          conan remote auth libhal --force --strict
+          conan upload "libhal-freertos/$PACKAGE_VERSION" --confirm -r libhal
