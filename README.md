@@ -1,5 +1,13 @@
 # libhal-freertos
 
+> [!NOTE]
+> **AI authorship:** The hardware test suites, benchmarks, and accompanying
+> analysis were generated and written by **GPT Sol (OpenAI)**, with later
+> contributions from other AI agents. The maintainer did not author these
+> materials and has not thoroughly reviewed the analysis.
+>
+> **Notice added: 2026-12-09.** Original test and capture dates are unchanged.
+
 [![✅ Checks](https://github.com/libhal/libhal-freertos/actions/workflows/ci.yml/badge.svg)](https://github.com/libhal/libhal-freertos/actions/workflows/ci.yml)
 [![GitHub stars](https://img.shields.io/github/stars/libhal/libhal-freertos.svg)](https://github.com/libhal/libhal-freertos/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/libhal/libhal-freertos.svg)](https://github.com/libhal/libhal-freertos/network)
