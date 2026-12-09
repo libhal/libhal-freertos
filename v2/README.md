@@ -17,7 +17,21 @@ when another task is running. Tasks using this provider must remain alive
 while any notifier could reach their waiter; task deletion remains unsupported.
 
 The Conan option `freertos_version` selects the kernel dependency and defaults
-to `10.6.0`. Other versions require an available, compatible FreeRTOS package.
+to `11.3.3`. Other versions require an available, compatible FreeRTOS package.
+
+## Alpha packages
+
+Use the v2 alpha line with libhal v5:
+
+```python
+self.requires("libhal-freertos/[>=2.0.0-alpha.1 <3, include_prerelease]")
+```
+
+Link the CMake target `libhal::freertos` and import the `hal.freertos` module.
+Prebuilt packages use LLVM 23 and FreeRTOS 11.3.3, targeting Cortex-M3,
+Cortex-M4 and Cortex-M4F in Debug, MinSizeRel and Release configurations.
+Other kernel versions or configurations require a source build. Hardware
+validation so far covers STM32F103C8 (Cortex-M3).
 
 ## C++ TLS prerequisite
 
@@ -27,7 +41,7 @@ and switch it with the task context. This provider uses the compiler's native
 legacy emutls shim. FreeRTOS TLS pointer slots alone do not provide C++ TLS.
 
 The kernel must be built with `configUSE_PICOLIBC_TLS=True`; the recipe rejects
-baremetal builds without it. The updated `freertos/10.6.0` package enables this
+baremetal builds without it. The `freertos/11.3.3` package enables this
 by default. Clang 23 includes picolibc in its toolchain; no separate runtime
 package is required. FreeRTOS initializes each task's
 TLS and switches it with the task context; no application TLS shim is required.

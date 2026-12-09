@@ -17,30 +17,14 @@ on:
   push:
     branches: [main]
 
-permissions:
-  contents: write
+concurrency:
+  group: semantic-release
+  cancel-in-progress: false
 
 jobs:
   release:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Version
-        id: version
-        uses: paulhatch/semantic-version@v5.4.0
-        with:
-          bump_each_commit: true
-          major_pattern: "(major)"
-          minor_pattern: "(minor)"
-          bump_each_commit_patch_pattern: "(patch)"
-          tag_prefix: ""
-          debug: true
-      - name: Release
-        if: steps.version.outputs.version_type != 'none'
-        run: |
-          gh release create ${{ steps.version.outputs.version_tag }} \
-            --generate-notes
-        env:
-          GITHUB_TOKEN: ${{ secrets.SEMANTIC_RELEASE }}
+    uses: libhal/ci/.github/workflows/semantic_release.yml@5.x.y
+    with:
+      lines: '[{"major": 1, "dir": "v1"}, {"major": 2, "dir": "v2"}]'
+    secrets:
+      release_token: ${{ secrets.SEMANTIC_RELEASE }}
