@@ -1,5 +1,13 @@
 # STM32F103C8 v2 demo validation — 2026-12-06
 
+> [!NOTE]
+> **AI authorship:** The hardware test suites, benchmarks, and accompanying
+> analysis were generated and written by **GPT Sol (OpenAI)**, with later
+> contributions from other AI agents. The maintainer did not author these
+> materials and has not thoroughly reviewed the analysis.
+>
+> **Notice added: 2026-12-09.** Original test and capture dates are unchanged.
+
 The merged demo from commit `71b4023063028ea6d883dfb7dd8b56dbad3367d9` passed on an
 STM32F103C8 with 64 KiB flash and 20 KiB RAM, using its nominal 8 MHz HSI clock.
 The firmware was programmed and its flash contents verified before recording.

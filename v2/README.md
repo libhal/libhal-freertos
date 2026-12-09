@@ -1,5 +1,13 @@
 # libhal-freertos v2
 
+> [!NOTE]
+> **AI authorship:** The hardware test suites, benchmarks, and accompanying
+> analysis were generated and written by **GPT Sol (OpenAI)**, with later
+> contributions from other AI agents. The maintainer did not author these
+> materials and has not thoroughly reviewed the analysis.
+>
+> **Notice added: 2026-12-09.** Original test and capture dates are unchanged.
+
 The libhal v5 waiter provider, currently supported with LLVM/Clang. GCC support
 is deferred. The [legacy v1 integration](../v1/README.md) is kept separately;
 this version does not build its unfinished task/TLS wrapper.
