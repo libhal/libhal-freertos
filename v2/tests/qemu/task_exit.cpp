@@ -154,6 +154,10 @@ void wait_for_cleanup()
 
 void supervise(void*)
 {
+  // heap_4 initializes its free-space counter on the first allocation.
+  auto* const initial_allocation = pvPortMalloc(1);
+  check(initial_allocation != nullptr);
+  vPortFree(initial_allocation);
   auto const free_heap = xPortGetFreeHeapSize();
   constexpr unsigned expected[] = { 7, 99, 6, 5, 4, 3, 2, 1, 0 };
   for (unsigned round = 0; round < 4; ++round) {

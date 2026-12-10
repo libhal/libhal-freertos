@@ -72,7 +72,7 @@ jobs:
             -c user.libhal-freertos:run_qemu=True
       - name: Report task-exit code sizes
         run: |
-          nm_tool=$(find "$HOME/.conan2/p" -path '*/bin/llvm-nm' -type f -print -quit)
+          nm_tool=$(find "$HOME/.conan2/p" -path '*/bin/llvm-nm' -print -quit)
           "$nm_tool" -S --size-sort -C \
             v2/build/baremetal-cortex-m3-clang-23/MinSizeRel/tests/qemu/task-exit-test \
             | grep -E 'delete_current_task|register_destructor|__cxa_thread_atexit'

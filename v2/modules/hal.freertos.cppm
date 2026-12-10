@@ -46,6 +46,7 @@ namespace detail {
  * @param p_argument - argument forwarded to Entry
  * @pre Run as a FreeRTOS task with the picolibc TLS runtime enabled.
  * @pre Entry must return normally; destructors must not throw or delete tasks.
+ * @pre Entry and its destructors return with scheduling and interrupts enabled.
  * @pre All sources that can notify this task must be detached before its TLS
  * is destroyed. Local notifier::scope objects perform their normal cleanup.
  * @pre The task's stack and control block must remain valid until FreeRTOS's
