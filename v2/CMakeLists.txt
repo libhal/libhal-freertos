@@ -41,6 +41,8 @@ if(LIBHAL_FREERTOS_HOST_TESTS)
   set_tests_properties(waiter PROPERTIES TIMEOUT 300)
 else()
   target_sources(freertos-adapter PRIVATE src/task.cpp)
+  target_compile_options(freertos-adapter PUBLIC
+    "$<$<COMPILE_LANGUAGE:CXX>:-fc++-static-destructors=thread-local>")
   if(LIBHAL_FREERTOS_QEMU_TESTS)
     enable_testing()
     add_subdirectory(tests/qemu)

@@ -15,6 +15,7 @@
 find_program(QEMU_SYSTEM_ARM qemu-system-arm REQUIRED)
 add_executable(task-exit-test task_exit.cpp startup.cpp)
 target_link_libraries(task-exit-test PRIVATE freertos-adapter)
+libhal_apply_compile_options(task-exit-test)
 target_link_options(task-exit-test PRIVATE
   -Wl,--defsym=__flash=0x1000 -Wl,--defsym=__flash_size=0x3ff000
   -Wl,--defsym=__ram=0x20000000 -Wl,--defsym=__ram_size=0x400000)

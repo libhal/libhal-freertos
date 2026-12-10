@@ -81,6 +81,9 @@ cooperatively and return from its worker. The wrapper does not provide a join:
 keep its stack and control block alive until the idle task has reclaimed them.
 
 The baremetal adapter supplies `__cxa_thread_atexit` for the LLVM runtime.
+Linking `libhal::freertos` enables Clang's
+`-fc++-static-destructors=thread-local` for consumers. Dependencies containing
+nontrivial TLS must also be compiled with destructor registration enabled.
 Each nontrivial TLS object allocates one destructor record from the FreeRTOS
 heap when constructed; cleanup releases those records. Registration failure
 terminates rather than silently omitting a destructor. Native builds use the
