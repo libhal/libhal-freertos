@@ -26,12 +26,17 @@ required_conan_version = ">=2.18.0"
 class FreeRTOSIntegration(ConanFile):
     name = "libhal-freertos"
     license = "Apache-2.0"
-    description = "FreeRTOS waiter provider for libhal v5"
+    description = "FreeRTOS waiters and C++ task cleanup for libhal v5"
     package_type = "static-library"
     settings = "os", "arch", "compiler", "build_type"
     options = {"freertos_version": ["ANY"]}
     default_options = {"freertos_version": "11.3.3"}
-    exports_sources = "CMakeLists.txt", "modules/*", "tests/*"
+    exports_sources = "CMakeLists.txt", "modules/*", "src/*", "tests/*"
+
+    @property
+    def run_qemu(self):
+        return self.conf.get("user.libhal-freertos:run_qemu", default=False,
+                             check_type=bool)
 
     def set_version(self):
         if not self.version:
@@ -64,6 +69,16 @@ class FreeRTOSIntegration(ConanFile):
             raise ConanInvalidConfiguration(
                 "Only LLVM/Clang is supported; GCC support is deferred")
         check_min_cppstd(self, "23")
+        if self.run_qemu:
+            if self.settings.os != "baremetal" or self.settings.arch != "cortex-m3":
+                raise ConanInvalidConfiguration(
+                    "The QEMU tests require baremetal Cortex-M3")
+            if not self.dependencies["freertos"].options.configUSE_IDLE_HOOK:
+                raise ConanInvalidConfiguration(
+                    "The QEMU tests require freertos/*:configUSE_IDLE_HOOK=True")
+            if int(str(self.dependencies["freertos"].options.FREERTOS_HEAP)) != 4:
+                raise ConanInvalidConfiguration(
+                    "The QEMU tests require freertos/*:FREERTOS_HEAP=4")
         if self.settings.os == "baremetal":
             kernel = self.dependencies["freertos"].options
             if not kernel.get_safe("configUSE_PICOLIBC_TLS", False):
@@ -85,6 +100,8 @@ class FreeRTOSIntegration(ConanFile):
         tc = CMakeToolchain(self)
         tc.generator = "Ninja"
         tc.variables["LIBHAL_FREERTOS_HOST_TESTS"] = self.settings.os != "baremetal"
+        tc.variables["LIBHAL_FREERTOS_QEMU_TESTS"] = self.run_qemu and not self.conf.get(
+            "tools.build:skip_test", default=False, check_type=bool)
         tc.generate()
         CMakeDeps(self).generate()
 
@@ -92,7 +109,7 @@ class FreeRTOSIntegration(ConanFile):
         cmake = CMake(self)
         cmake.configure()
         cmake.build()
-        if self.settings.os != "baremetal":
+        if self.settings.os != "baremetal" or self.run_qemu:
             cmake.ctest(["--output-on-failure"])
 
     def package(self):
