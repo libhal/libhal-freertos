@@ -31,7 +31,7 @@ permissions:
 
 jobs:
   stm32f103c8:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -59,3 +59,20 @@ jobs:
           conan build v2/demos --build=missing
           -pr:h hal/tc/${{ matrix.compiler }} -pr:h hal/mcu/stm32f103c8
           -o freertos_version=${{ matrix.kernel }}
+      - name: Exercise C++ task exit in QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-arm
+          conan build v2 --build=missing \
+            -pr:h hal/tc/${{ matrix.compiler }} -pr:h hal/bare/cortex-m3 \
+            -s:h build_type=MinSizeRel \
+            -o freertos_version=${{ matrix.kernel }} \
+            -o 'freertos/*:FREERTOS_HEAP=4' \
+            -o 'freertos/*:configUSE_IDLE_HOOK=True' \
+            -c user.libhal-freertos:run_qemu=True
+      - name: Report task-exit code sizes
+        run: |
+          nm_tool=$(find "$HOME/.conan2/p" -path '*/bin/llvm-nm' -type f -print -quit)
+          "$nm_tool" -S --size-sort -C \
+            v2/build/baremetal-cortex-m3-clang-23/MinSizeRel/tests/qemu/task-exit-test \
+            | grep -E 'delete_current_task|register_destructor|__cxa_thread_atexit'

@@ -23,6 +23,47 @@ import hal;
 import hal.util;
 
 namespace hal::inline v5::freertos {
+namespace detail {
+[[noreturn]] void delete_current_task() noexcept;
+}  // namespace detail
+
+/**
+ * @brief FreeRTOS task entry that destroys C++ TLS when Entry returns.
+ *
+ * Entry's automatic objects are destroyed on return, followed by its C++
+ * thread-local objects in reverse construction order. Cleanup runs in the
+ * exiting task, with scheduling enabled, before vTaskDelete(nullptr).
+ *
+ * Usage:
+ *
+ * ```cpp
+ * void worker(void* argument);  // Return to finish the task.
+ * auto task = xTaskCreateStatic(hal::freertos::task_entry<worker>, "worker",
+ *                               stack_size, argument, 1, stack, &control);
+ * ```
+ *
+ * @tparam Entry - task function to run
+ * @param p_argument - argument forwarded to Entry
+ * @pre Run as a FreeRTOS task with the picolibc TLS runtime enabled.
+ * @pre Entry must return normally; destructors must not throw or delete tasks.
+ * @pre All sources that can notify this task must be detached before its TLS
+ * is destroyed. Local notifier::scope objects perform their normal cleanup.
+ * @pre The task's stack and control block must remain valid until FreeRTOS's
+ * idle task has reclaimed them. This function does not provide a join
+ * operation.
+ * @note Nontrivial TLS construction allocates a destructor record from the
+ * FreeRTOS heap. Allocation failure terminates the program.
+ * @note Direct vTaskDelete() calls bypass this cleanup. Request that a task
+ * return cooperatively rather than deleting it from another task.
+ */
+export template<void (*Entry)(void*)>
+[[noreturn]] void task_entry(void* p_argument) noexcept
+{
+  static_assert(Entry != nullptr);
+  Entry(p_argument);
+  detail::delete_current_task();
+}
+
 static_assert(configUSE_TASK_NOTIFICATIONS == 1);
 static_assert(configTASK_NOTIFICATION_ARRAY_ENTRIES > 1);
 static_assert(configTICK_RATE_HZ > 0);
