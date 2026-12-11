@@ -14,6 +14,42 @@ aborted sleep, indefinite waits, libhal ISR notifications, timeout/sleep
 durations, and seeded hardware-counter/kernel-tick rollover. A one-second
 startup window precedes the measurements.
 
+## What this validates
+
+The question is whether suppressing periodic scheduler ticks preserves
+deadlines, early wakeups and elapsed-tick accounting. The same 32-tick wait
+runs with suppression disabled and enabled. Firmware checks compare kernel
+ticks with an independent peripheral counter; the analyzer observes GPIO
+markers around scheduler tick ISRs and `WFI`.
+
+This fixture supplies a custom STM32 register implementation. It validates
+that implementation together with the kernel package and v2 waiter adapter.
+It does not exercise libhal-arm-mcu's timer drivers or install a reusable
+tickless driver. There is one worker task plus the idle task.
+
+## Application integration
+
+Enable the kernel package's `configUSE_TICKLESS_IDLE=True` option, which
+selects custom mode 2. The application supplies `vPortSetupTimerInterrupt()`
+and `vPortSuppressTicksAndSleep()`. Together they must:
+
+1. Configure a scheduler tick source and an elapsed-time clock that keeps
+   counting in the chosen sleep mode, using runtime clock frequencies.
+2. Protect sleep entry, check `eTaskConfirmSleepModeStatus()`, and abort if
+   work or a scheduler tick is already pending.
+3. Bound and program the next timer wake, then enter `WFI`. Any eligible
+   interrupt can end the wait early.
+4. Account elapsed whole ticks with `vTaskStepTick()`, preserve fractional
+   tick phase, and arrange normal delivery of the deadline tick without
+   losing or duplicating an interrupt. FreeRTOS suspends and resumes the
+   scheduler around the hook.
+
+See [FreeRTOS's custom tickless guidance](https://www.freertos.org/Documentation/02-Kernel/02-Kernel-features/07-Lower-power-support).
+Reusable ARM MCU timer support and FreeRTOS adapter glue are tracked in
+[libhal-arm-mcu#310](https://github.com/libhal/libhal-arm-mcu/issues/310).
+Applications would still select timer resources and sleep policy; deeper
+sleep modes also need platform-specific clock/peripheral handling.
+
 ## Build and capture
 
 From this repository's root, using a kernel recipe supporting custom tickless
