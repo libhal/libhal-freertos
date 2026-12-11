@@ -17,6 +17,17 @@ controls reset on the serial-bootloader board used for the recorded run.
 The separate [TLS benchmark](tls_benchmark/README.md) compares access costs
 for globals, TLS, stack-backed pointers and the waiter lookup on this chip.
 
+The separate [tickless idle test](tickless/README.md) checks whether an
+application-owned timer can suppress scheduler ticks while FreeRTOS and
+libhal waits still meet their deadlines and respond to early interrupts.
+It tests a custom STM32 register implementation together with the kernel
+package and waiter adapter; it does not exercise ARM MCU's timer drivers or
+provide a reusable tickless driver. The same 32-tick wait produces 32
+scheduler tick ISRs periodically and one with suppression, with an
+intermediate timer wake to respect the fixture's sleep limit. This is an
+interrupt-count check, not a power measurement. See the
+[results and annotated waveform](tickless/results/2026-12-10/README.md).
+
 This is a board-specific validation app, not a portable driver demo. Its small
 register maps keep the test independent of the platform library. Register
 offsets follow [ST RM0008](https://www.st.com/resource/en/reference_manual/rm0008-.pdf)

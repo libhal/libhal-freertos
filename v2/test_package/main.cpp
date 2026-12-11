@@ -42,6 +42,12 @@ extern "C"
   void vPortSetupTimerInterrupt(void)
   {
   }
+#if configUSE_TICKLESS_IDLE != 0
+  // Link-test stub; the hardware application supplies its own sleep hook.
+  void vPortSuppressTicksAndSleep(TickType_t)
+  {
+  }
+#endif
   unsigned int _freertos_get_high_resolution_timer_count(void)
   {
     return 0;

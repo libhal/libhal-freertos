@@ -1,0 +1,13 @@
+TICKLESS STM32F103C8 cpu_hz=8000000 tick_bits=16
+CASE,periodic,us=31998,tick_irqs=32
+CASE,finite,us=32031,tick_irqs=1
+CASE,timer_limit,us=20031,tick_irqs=1
+CASE,early_irq_phase,us=7969,tick_irqs=8
+CASE,abort,us=162,tick_irqs=0
+CASE,indefinite,us=2198,tick_irqs=0
+CASE,libhal_isr,us=2258,tick_irqs=0
+CASE,libhal_timeout,us=5960,tick_irqs=1
+CASE,libhal_sleep,us=20382,tick_irqs=1
+CASE,counter_rollover,us=12030,tick_irqs=1
+CASE,tick_rollover,us=12002,tick_irqs=3
+RESULT PASS checks=118 sleeps=25 aborts=1 capped=18 partial=8 indefinite=1
