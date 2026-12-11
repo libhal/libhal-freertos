@@ -1,0 +1,85 @@
+TICKLESS STM32F103C8 cpu_hz=72000000 tick_bits=16
+CASE,periodic,us=31999,tick_irqs=32
+CASE,finite,us=32005,tick_irqs=1
+CASE,timer_limit,us=20004,tick_irqs=1
+CASE,early_irq_phase,us=7831,tick_irqs=8
+CASE,abort,us=26,tick_irqs=1
+CASE,indefinite,us=2028,tick_irqs=0
+CASE,libhal_isr,us=2036,tick_irqs=0
+CASE,libhal_timeout,us=5729,tick_irqs=1
+CASE,libhal_sleep,us=20383,tick_irqs=1
+CASE,counter_rollover,us=12004,tick_irqs=1
+CASE,tick_rollover,us=12004,tick_irqs=3
+RESULT PASS checks=123 sleeps=25 aborts=1 capped=18 partial=8 indefinite=1
+HEARTBEAT ticks=1019 sleeps=88
+HEARTBEAT ticks=2019 sleeps=151
+HEARTBEAT ticks=3019 sleeps=214
+HEARTBEAT ticks=4019 sleeps=277
+HEARTBEAT ticks=5019 sleeps=340
+HEARTBEAT ticks=6019 sleeps=403
+HEARTBEAT ticks=7019 sleeps=466
+HEARTBEAT ticks=8019 sleeps=529
+HEARTBEAT ticks=9019 sleeps=592
+HEARTBEAT ticks=10019 sleeps=655
+HEARTBEAT ticks=11019 sleeps=718
+HEARTBEAT ticks=12019 sleeps=781
+HEARTBEAT ticks=13019 sleeps=844
+HEARTBEAT ticks=14019 sleeps=907
+HEARTBEAT ticks=15019 sleeps=970
+HEARTBEAT ticks=16019 sleeps=1033
+HEARTBEAT ticks=17019 sleeps=1096
+HEARTBEAT ticks=18019 sleeps=1159
+HEARTBEAT ticks=19019 sleeps=1222
+HEARTBEAT ticks=20019 sleeps=1285
+HEARTBEAT ticks=21019 sleeps=1348
+HEARTBEAT ticks=22019 sleeps=1411
+HEARTBEAT ticks=23019 sleeps=1474
+HEARTBEAT ticks=24019 sleeps=1537
+HEARTBEAT ticks=25019 sleeps=1600
+HEARTBEAT ticks=26019 sleeps=1663
+HEARTBEAT ticks=27019 sleeps=1726
+HEARTBEAT ticks=28019 sleeps=1789
+HEARTBEAT ticks=29019 sleeps=1852
+HEARTBEAT ticks=30019 sleeps=1915
+HEARTBEAT ticks=31019 sleeps=1978
+HEARTBEAT ticks=32019 sleeps=2041
+HEARTBEAT ticks=33019 sleeps=2104
+HEARTBEAT ticks=34019 sleeps=2167
+HEARTBEAT ticks=35019 sleeps=2230
+HEARTBEAT ticks=36019 sleeps=2293
+HEARTBEAT ticks=37019 sleeps=2356
+HEARTBEAT ticks=38019 sleeps=2419
+HEARTBEAT ticks=39019 sleeps=2482
+HEARTBEAT ticks=40019 sleeps=2545
+HEARTBEAT ticks=41019 sleeps=2608
+HEARTBEAT ticks=42019 sleeps=2671
+HEARTBEAT ticks=43019 sleeps=2734
+HEARTBEAT ticks=44019 sleeps=2797
+HEARTBEAT ticks=45019 sleeps=2860
+HEARTBEAT ticks=46019 sleeps=2923
+HEARTBEAT ticks=47019 sleeps=2986
+HEARTBEAT ticks=48019 sleeps=3049
+HEARTBEAT ticks=49019 sleeps=3112
+HEARTBEAT ticks=50019 sleeps=3175
+HEARTBEAT ticks=51019 sleeps=3238
+HEARTBEAT ticks=52019 sleeps=3301
+HEARTBEAT ticks=53019 sleeps=3364
+HEARTBEAT ticks=54019 sleeps=3427
+HEARTBEAT ticks=55019 sleeps=3490
+HEARTBEAT ticks=56019 sleeps=3553
+HEARTBEAT ticks=57019 sleeps=3616
+HEARTBEAT ticks=58019 sleeps=3679
+HEARTBEAT ticks=59019 sleeps=3742
+HEARTBEAT ticks=60019 sleeps=3805
+HEARTBEAT ticks=61019 sleeps=3868
+HEARTBEAT ticks=62019 sleeps=3931
+HEARTBEAT ticks=63019 sleeps=3994
+HEARTBEAT ticks=64019 sleeps=4057
+HEARTBEAT ticks=65019 sleeps=4120
+HEARTBEAT ticks=483 sleeps=4184
+HEARTBEAT ticks=1483 sleeps=4247
+HEARTBEAT ticks=2483 sleeps=4310
+HEARTBEAT ticks=3483 sleeps=4373
+HEARTBEAT ticks=4483 sleeps=4436
+HEARTBEAT ticks=5483 sleeps=4499
+HEARTBEAT ticks=6483 sleeps=4562

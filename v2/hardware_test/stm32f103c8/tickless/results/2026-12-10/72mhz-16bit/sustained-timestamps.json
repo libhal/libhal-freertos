@@ -1,0 +1,290 @@
+[
+  {
+    "elapsed_s": 2.2780746660137083,
+    "line": "HEARTBEAT ticks=1019 sleeps=88"
+  },
+  {
+    "elapsed_s": 3.242864541010931,
+    "line": "HEARTBEAT ticks=2019 sleeps=151"
+  },
+  {
+    "elapsed_s": 4.196703207999235,
+    "line": "HEARTBEAT ticks=3019 sleeps=214"
+  },
+  {
+    "elapsed_s": 5.266509916022187,
+    "line": "HEARTBEAT ticks=4019 sleeps=277"
+  },
+  {
+    "elapsed_s": 6.235479833005229,
+    "line": "HEARTBEAT ticks=5019 sleeps=340"
+  },
+  {
+    "elapsed_s": 7.222061125008622,
+    "line": "HEARTBEAT ticks=6019 sleeps=403"
+  },
+  {
+    "elapsed_s": 8.184116875025211,
+    "line": "HEARTBEAT ticks=7019 sleeps=466"
+  },
+  {
+    "elapsed_s": 9.259513916011201,
+    "line": "HEARTBEAT ticks=8019 sleeps=529"
+  },
+  {
+    "elapsed_s": 10.221561041020323,
+    "line": "HEARTBEAT ticks=9019 sleeps=592"
+  },
+  {
+    "elapsed_s": 11.281226916005835,
+    "line": "HEARTBEAT ticks=10019 sleeps=655"
+  },
+  {
+    "elapsed_s": 12.252184958022553,
+    "line": "HEARTBEAT ticks=11019 sleeps=718"
+  },
+  {
+    "elapsed_s": 13.205170625005849,
+    "line": "HEARTBEAT ticks=12019 sleeps=781"
+  },
+  {
+    "elapsed_s": 14.265562625019811,
+    "line": "HEARTBEAT ticks=13019 sleeps=844"
+  },
+  {
+    "elapsed_s": 15.229545083013363,
+    "line": "HEARTBEAT ticks=14019 sleeps=907"
+  },
+  {
+    "elapsed_s": 16.209473208000418,
+    "line": "HEARTBEAT ticks=15019 sleeps=970"
+  },
+  {
+    "elapsed_s": 17.179547916020965,
+    "line": "HEARTBEAT ticks=16019 sleeps=1033"
+  },
+  {
+    "elapsed_s": 18.259285750013078,
+    "line": "HEARTBEAT ticks=17019 sleeps=1096"
+  },
+  {
+    "elapsed_s": 19.215605833014706,
+    "line": "HEARTBEAT ticks=18019 sleeps=1159"
+  },
+  {
+    "elapsed_s": 20.19270475002122,
+    "line": "HEARTBEAT ticks=19019 sleeps=1222"
+  },
+  {
+    "elapsed_s": 21.173303458024748,
+    "line": "HEARTBEAT ticks=20019 sleeps=1285"
+  },
+  {
+    "elapsed_s": 22.24167283301358,
+    "line": "HEARTBEAT ticks=21019 sleeps=1348"
+  },
+  {
+    "elapsed_s": 23.216027208021842,
+    "line": "HEARTBEAT ticks=22019 sleeps=1411"
+  },
+  {
+    "elapsed_s": 24.17588395799976,
+    "line": "HEARTBEAT ticks=23019 sleeps=1474"
+  },
+  {
+    "elapsed_s": 25.138872416020604,
+    "line": "HEARTBEAT ticks=24019 sleeps=1537"
+  },
+  {
+    "elapsed_s": 26.217716875020415,
+    "line": "HEARTBEAT ticks=25019 sleeps=1600"
+  },
+  {
+    "elapsed_s": 27.179997458006255,
+    "line": "HEARTBEAT ticks=26019 sleeps=1663"
+  },
+  {
+    "elapsed_s": 28.171002166025573,
+    "line": "HEARTBEAT ticks=27019 sleeps=1726"
+  },
+  {
+    "elapsed_s": 29.141242000012426,
+    "line": "HEARTBEAT ticks=28019 sleeps=1789"
+  },
+  {
+    "elapsed_s": 30.112018833024194,
+    "line": "HEARTBEAT ticks=29019 sleeps=1852"
+  },
+  {
+    "elapsed_s": 31.18560008300119,
+    "line": "HEARTBEAT ticks=30019 sleeps=1915"
+  },
+  {
+    "elapsed_s": 32.15922245802358,
+    "line": "HEARTBEAT ticks=31019 sleeps=1978"
+  },
+  {
+    "elapsed_s": 33.11839970800793,
+    "line": "HEARTBEAT ticks=32019 sleeps=2041"
+  },
+  {
+    "elapsed_s": 34.09883516601985,
+    "line": "HEARTBEAT ticks=33019 sleeps=2104"
+  },
+  {
+    "elapsed_s": 35.16781754101976,
+    "line": "HEARTBEAT ticks=34019 sleeps=2167"
+  },
+  {
+    "elapsed_s": 36.1345264580159,
+    "line": "HEARTBEAT ticks=35019 sleeps=2230"
+  },
+  {
+    "elapsed_s": 37.095383583015064,
+    "line": "HEARTBEAT ticks=36019 sleeps=2293"
+  },
+  {
+    "elapsed_s": 38.17084745800821,
+    "line": "HEARTBEAT ticks=37019 sleeps=2356"
+  },
+  {
+    "elapsed_s": 39.134521208005026,
+    "line": "HEARTBEAT ticks=38019 sleeps=2419"
+  },
+  {
+    "elapsed_s": 40.11137445800705,
+    "line": "HEARTBEAT ticks=39019 sleeps=2482"
+  },
+  {
+    "elapsed_s": 41.16759875000571,
+    "line": "HEARTBEAT ticks=40019 sleeps=2545"
+  },
+  {
+    "elapsed_s": 42.139597250003135,
+    "line": "HEARTBEAT ticks=41019 sleeps=2608"
+  },
+  {
+    "elapsed_s": 43.117406416015,
+    "line": "HEARTBEAT ticks=42019 sleeps=2671"
+  },
+  {
+    "elapsed_s": 44.09228104099748,
+    "line": "HEARTBEAT ticks=43019 sleeps=2734"
+  },
+  {
+    "elapsed_s": 45.16767858300591,
+    "line": "HEARTBEAT ticks=44019 sleeps=2797"
+  },
+  {
+    "elapsed_s": 46.13083579100203,
+    "line": "HEARTBEAT ticks=45019 sleeps=2860"
+  },
+  {
+    "elapsed_s": 47.096992083010264,
+    "line": "HEARTBEAT ticks=46019 sleeps=2923"
+  },
+  {
+    "elapsed_s": 48.0704421249975,
+    "line": "HEARTBEAT ticks=47019 sleeps=2986"
+  },
+  {
+    "elapsed_s": 49.14341379102552,
+    "line": "HEARTBEAT ticks=48019 sleeps=3049"
+  },
+  {
+    "elapsed_s": 50.09697470802348,
+    "line": "HEARTBEAT ticks=49019 sleeps=3112"
+  },
+  {
+    "elapsed_s": 51.072307041002205,
+    "line": "HEARTBEAT ticks=50019 sleeps=3175"
+  },
+  {
+    "elapsed_s": 52.13346300000558,
+    "line": "HEARTBEAT ticks=51019 sleeps=3238"
+  },
+  {
+    "elapsed_s": 53.08829204100766,
+    "line": "HEARTBEAT ticks=52019 sleeps=3301"
+  },
+  {
+    "elapsed_s": 54.0613696660148,
+    "line": "HEARTBEAT ticks=53019 sleeps=3364"
+  },
+  {
+    "elapsed_s": 55.02993837502436,
+    "line": "HEARTBEAT ticks=54019 sleeps=3427"
+  },
+  {
+    "elapsed_s": 56.10620387500967,
+    "line": "HEARTBEAT ticks=55019 sleeps=3490"
+  },
+  {
+    "elapsed_s": 57.05538970802445,
+    "line": "HEARTBEAT ticks=56019 sleeps=3553"
+  },
+  {
+    "elapsed_s": 58.03011979101575,
+    "line": "HEARTBEAT ticks=57019 sleeps=3616"
+  },
+  {
+    "elapsed_s": 59.116687500005355,
+    "line": "HEARTBEAT ticks=58019 sleeps=3679"
+  },
+  {
+    "elapsed_s": 60.086179500009166,
+    "line": "HEARTBEAT ticks=59019 sleeps=3742"
+  },
+  {
+    "elapsed_s": 61.04859237500932,
+    "line": "HEARTBEAT ticks=60019 sleeps=3805"
+  },
+  {
+    "elapsed_s": 62.017862833017716,
+    "line": "HEARTBEAT ticks=61019 sleeps=3868"
+  },
+  {
+    "elapsed_s": 63.07965254102601,
+    "line": "HEARTBEAT ticks=62019 sleeps=3931"
+  },
+  {
+    "elapsed_s": 64.04675229100394,
+    "line": "HEARTBEAT ticks=63019 sleeps=3994"
+  },
+  {
+    "elapsed_s": 65.0164305830258,
+    "line": "HEARTBEAT ticks=64019 sleeps=4057"
+  },
+  {
+    "elapsed_s": 66.09212208300596,
+    "line": "HEARTBEAT ticks=65019 sleeps=4120"
+  },
+  {
+    "elapsed_s": 67.06358633300988,
+    "line": "HEARTBEAT ticks=483 sleeps=4184"
+  },
+  {
+    "elapsed_s": 68.03482945801807,
+    "line": "HEARTBEAT ticks=1483 sleeps=4247"
+  },
+  {
+    "elapsed_s": 69.00864187499974,
+    "line": "HEARTBEAT ticks=2483 sleeps=4310"
+  },
+  {
+    "elapsed_s": 70.07715800000005,
+    "line": "HEARTBEAT ticks=3483 sleeps=4373"
+  },
+  {
+    "elapsed_s": 71.05511983300676,
+    "line": "HEARTBEAT ticks=4483 sleeps=4436"
+  },
+  {
+    "elapsed_s": 72.03150541600189,
+    "line": "HEARTBEAT ticks=5483 sleeps=4499"
+  },
+  {
+    "elapsed_s": 73.01743841602001,
+    "line": "HEARTBEAT ticks=6483 sleeps=4562"
+  }
+]

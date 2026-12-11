@@ -1,0 +1,658 @@
+{
+  "date": "2026-12-10",
+  "target": "STM32F103C8",
+  "kernel": "11.3.3",
+  "mode": "ordinary Cortex-M Sleep, APB timers active",
+  "variants": [
+    {
+      "configuration": "8mhz-32bit",
+      "passed": true,
+      "startup_runs": 3,
+      "logic_captures": 3,
+      "firmware_bytes": 23844,
+      "periodic_tick_interval_us_median": 998.8333333333334,
+      "long_wfi_us_median": 15907.583333,
+      "subtick_wfi_us_median": 250.166667,
+      "finite_wait_nominal_us_median": 32032,
+      "periodic_tick_isrs": 32,
+      "tickless_tick_isrs": 1,
+      "case_results": [
+        {
+          "periodic": {
+            "nominal_us": 32001,
+            "tick_isrs": 32
+          },
+          "finite": {
+            "nominal_us": 32032,
+            "tick_isrs": 1
+          },
+          "timer_limit": {
+            "nominal_us": 20033,
+            "tick_isrs": 1
+          },
+          "early_irq_phase": {
+            "nominal_us": 7969,
+            "tick_isrs": 8
+          },
+          "abort": {
+            "nominal_us": 162,
+            "tick_isrs": 0
+          },
+          "indefinite": {
+            "nominal_us": 2199,
+            "tick_isrs": 0
+          },
+          "libhal_isr": {
+            "nominal_us": 2256,
+            "tick_isrs": 0
+          },
+          "libhal_timeout": {
+            "nominal_us": 5958,
+            "tick_isrs": 1
+          },
+          "libhal_sleep": {
+            "nominal_us": 20379,
+            "tick_isrs": 1
+          },
+          "counter_rollover": {
+            "nominal_us": 12031,
+            "tick_isrs": 1
+          },
+          "tick_rollover": {
+            "nominal_us": 12015,
+            "tick_isrs": 3
+          }
+        },
+        {
+          "periodic": {
+            "nominal_us": 32001,
+            "tick_isrs": 32
+          },
+          "finite": {
+            "nominal_us": 32032,
+            "tick_isrs": 1
+          },
+          "timer_limit": {
+            "nominal_us": 20033,
+            "tick_isrs": 1
+          },
+          "early_irq_phase": {
+            "nominal_us": 7969,
+            "tick_isrs": 8
+          },
+          "abort": {
+            "nominal_us": 162,
+            "tick_isrs": 0
+          },
+          "indefinite": {
+            "nominal_us": 2199,
+            "tick_isrs": 0
+          },
+          "libhal_isr": {
+            "nominal_us": 2256,
+            "tick_isrs": 0
+          },
+          "libhal_timeout": {
+            "nominal_us": 5958,
+            "tick_isrs": 1
+          },
+          "libhal_sleep": {
+            "nominal_us": 20379,
+            "tick_isrs": 1
+          },
+          "counter_rollover": {
+            "nominal_us": 12031,
+            "tick_isrs": 1
+          },
+          "tick_rollover": {
+            "nominal_us": 12015,
+            "tick_isrs": 3
+          }
+        },
+        {
+          "periodic": {
+            "nominal_us": 32001,
+            "tick_isrs": 32
+          },
+          "finite": {
+            "nominal_us": 32032,
+            "tick_isrs": 1
+          },
+          "timer_limit": {
+            "nominal_us": 20033,
+            "tick_isrs": 1
+          },
+          "early_irq_phase": {
+            "nominal_us": 7969,
+            "tick_isrs": 8
+          },
+          "abort": {
+            "nominal_us": 162,
+            "tick_isrs": 0
+          },
+          "indefinite": {
+            "nominal_us": 2199,
+            "tick_isrs": 0
+          },
+          "libhal_isr": {
+            "nominal_us": 2256,
+            "tick_isrs": 0
+          },
+          "libhal_timeout": {
+            "nominal_us": 5958,
+            "tick_isrs": 1
+          },
+          "libhal_sleep": {
+            "nominal_us": 20379,
+            "tick_isrs": 1
+          },
+          "counter_rollover": {
+            "nominal_us": 12031,
+            "tick_isrs": 1
+          },
+          "tick_rollover": {
+            "nominal_us": 12015,
+            "tick_isrs": 3
+          }
+        }
+      ],
+      "pass_lines": [
+        "RESULT PASS checks=118 sleeps=25 aborts=1 capped=18 partial=8 indefinite=1",
+        "RESULT PASS checks=118 sleeps=25 aborts=1 capped=18 partial=8 indefinite=1",
+        "RESULT PASS checks=118 sleeps=25 aborts=1 capped=18 partial=8 indefinite=1"
+      ]
+    },
+    {
+      "configuration": "72mhz-32bit",
+      "passed": true,
+      "startup_runs": 3,
+      "logic_captures": 3,
+      "firmware_bytes": 24100,
+      "periodic_tick_interval_us_median": 996.25,
+      "long_wfi_us_median": 15938.416667,
+      "subtick_wfi_us_median": 249.333333,
+      "finite_wait_nominal_us_median": 32004,
+      "periodic_tick_isrs": 32,
+      "tickless_tick_isrs": 1,
+      "case_results": [
+        {
+          "periodic": {
+            "nominal_us": 32000,
+            "tick_isrs": 32
+          },
+          "finite": {
+            "nominal_us": 32004,
+            "tick_isrs": 1
+          },
+          "timer_limit": {
+            "nominal_us": 20005,
+            "tick_isrs": 1
+          },
+          "early_irq_phase": {
+            "nominal_us": 7832,
+            "tick_isrs": 8
+          },
+          "abort": {
+            "nominal_us": 27,
+            "tick_isrs": 1
+          },
+          "indefinite": {
+            "nominal_us": 2028,
+            "tick_isrs": 0
+          },
+          "libhal_isr": {
+            "nominal_us": 2036,
+            "tick_isrs": 0
+          },
+          "libhal_timeout": {
+            "nominal_us": 5722,
+            "tick_isrs": 1
+          },
+          "libhal_sleep": {
+            "nominal_us": 20383,
+            "tick_isrs": 1
+          },
+          "counter_rollover": {
+            "nominal_us": 12004,
+            "tick_isrs": 1
+          },
+          "tick_rollover": {
+            "nominal_us": 12006,
+            "tick_isrs": 3
+          }
+        },
+        {
+          "periodic": {
+            "nominal_us": 32000,
+            "tick_isrs": 32
+          },
+          "finite": {
+            "nominal_us": 32004,
+            "tick_isrs": 1
+          },
+          "timer_limit": {
+            "nominal_us": 20005,
+            "tick_isrs": 1
+          },
+          "early_irq_phase": {
+            "nominal_us": 7832,
+            "tick_isrs": 8
+          },
+          "abort": {
+            "nominal_us": 27,
+            "tick_isrs": 1
+          },
+          "indefinite": {
+            "nominal_us": 2028,
+            "tick_isrs": 0
+          },
+          "libhal_isr": {
+            "nominal_us": 2036,
+            "tick_isrs": 0
+          },
+          "libhal_timeout": {
+            "nominal_us": 5722,
+            "tick_isrs": 1
+          },
+          "libhal_sleep": {
+            "nominal_us": 20383,
+            "tick_isrs": 1
+          },
+          "counter_rollover": {
+            "nominal_us": 12004,
+            "tick_isrs": 1
+          },
+          "tick_rollover": {
+            "nominal_us": 12006,
+            "tick_isrs": 3
+          }
+        },
+        {
+          "periodic": {
+            "nominal_us": 32000,
+            "tick_isrs": 32
+          },
+          "finite": {
+            "nominal_us": 32005,
+            "tick_isrs": 1
+          },
+          "timer_limit": {
+            "nominal_us": 20005,
+            "tick_isrs": 1
+          },
+          "early_irq_phase": {
+            "nominal_us": 7831,
+            "tick_isrs": 8
+          },
+          "abort": {
+            "nominal_us": 27,
+            "tick_isrs": 1
+          },
+          "indefinite": {
+            "nominal_us": 2028,
+            "tick_isrs": 0
+          },
+          "libhal_isr": {
+            "nominal_us": 2037,
+            "tick_isrs": 0
+          },
+          "libhal_timeout": {
+            "nominal_us": 5721,
+            "tick_isrs": 1
+          },
+          "libhal_sleep": {
+            "nominal_us": 20383,
+            "tick_isrs": 1
+          },
+          "counter_rollover": {
+            "nominal_us": 12005,
+            "tick_isrs": 1
+          },
+          "tick_rollover": {
+            "nominal_us": 12006,
+            "tick_isrs": 3
+          }
+        }
+      ],
+      "pass_lines": [
+        "RESULT PASS checks=123 sleeps=25 aborts=1 capped=18 partial=8 indefinite=1",
+        "RESULT PASS checks=123 sleeps=25 aborts=1 capped=18 partial=8 indefinite=1",
+        "RESULT PASS checks=123 sleeps=25 aborts=1 capped=18 partial=8 indefinite=1"
+      ]
+    },
+    {
+      "configuration": "8mhz-16bit",
+      "passed": true,
+      "startup_runs": 3,
+      "logic_captures": 3,
+      "firmware_bytes": 24292,
+      "periodic_tick_interval_us_median": 998.5833333333334,
+      "long_wfi_us_median": 15910.666667,
+      "subtick_wfi_us_median": 250.166667,
+      "finite_wait_nominal_us_median": 32031,
+      "periodic_tick_isrs": 32,
+      "tickless_tick_isrs": 1,
+      "case_results": [
+        {
+          "periodic": {
+            "nominal_us": 31998,
+            "tick_isrs": 32
+          },
+          "finite": {
+            "nominal_us": 32031,
+            "tick_isrs": 1
+          },
+          "timer_limit": {
+            "nominal_us": 20031,
+            "tick_isrs": 1
+          },
+          "early_irq_phase": {
+            "nominal_us": 7969,
+            "tick_isrs": 8
+          },
+          "abort": {
+            "nominal_us": 162,
+            "tick_isrs": 0
+          },
+          "indefinite": {
+            "nominal_us": 2198,
+            "tick_isrs": 0
+          },
+          "libhal_isr": {
+            "nominal_us": 2258,
+            "tick_isrs": 0
+          },
+          "libhal_timeout": {
+            "nominal_us": 5960,
+            "tick_isrs": 1
+          },
+          "libhal_sleep": {
+            "nominal_us": 20382,
+            "tick_isrs": 1
+          },
+          "counter_rollover": {
+            "nominal_us": 12030,
+            "tick_isrs": 1
+          },
+          "tick_rollover": {
+            "nominal_us": 12002,
+            "tick_isrs": 3
+          }
+        },
+        {
+          "periodic": {
+            "nominal_us": 31998,
+            "tick_isrs": 32
+          },
+          "finite": {
+            "nominal_us": 32031,
+            "tick_isrs": 1
+          },
+          "timer_limit": {
+            "nominal_us": 20031,
+            "tick_isrs": 1
+          },
+          "early_irq_phase": {
+            "nominal_us": 7969,
+            "tick_isrs": 8
+          },
+          "abort": {
+            "nominal_us": 162,
+            "tick_isrs": 0
+          },
+          "indefinite": {
+            "nominal_us": 2198,
+            "tick_isrs": 0
+          },
+          "libhal_isr": {
+            "nominal_us": 2258,
+            "tick_isrs": 0
+          },
+          "libhal_timeout": {
+            "nominal_us": 5960,
+            "tick_isrs": 1
+          },
+          "libhal_sleep": {
+            "nominal_us": 20382,
+            "tick_isrs": 1
+          },
+          "counter_rollover": {
+            "nominal_us": 12030,
+            "tick_isrs": 1
+          },
+          "tick_rollover": {
+            "nominal_us": 12002,
+            "tick_isrs": 3
+          }
+        },
+        {
+          "periodic": {
+            "nominal_us": 31998,
+            "tick_isrs": 32
+          },
+          "finite": {
+            "nominal_us": 32031,
+            "tick_isrs": 1
+          },
+          "timer_limit": {
+            "nominal_us": 20031,
+            "tick_isrs": 1
+          },
+          "early_irq_phase": {
+            "nominal_us": 7969,
+            "tick_isrs": 8
+          },
+          "abort": {
+            "nominal_us": 162,
+            "tick_isrs": 0
+          },
+          "indefinite": {
+            "nominal_us": 2198,
+            "tick_isrs": 0
+          },
+          "libhal_isr": {
+            "nominal_us": 2258,
+            "tick_isrs": 0
+          },
+          "libhal_timeout": {
+            "nominal_us": 5960,
+            "tick_isrs": 1
+          },
+          "libhal_sleep": {
+            "nominal_us": 20382,
+            "tick_isrs": 1
+          },
+          "counter_rollover": {
+            "nominal_us": 12030,
+            "tick_isrs": 1
+          },
+          "tick_rollover": {
+            "nominal_us": 12002,
+            "tick_isrs": 3
+          }
+        }
+      ],
+      "pass_lines": [
+        "RESULT PASS checks=118 sleeps=25 aborts=1 capped=18 partial=8 indefinite=1",
+        "RESULT PASS checks=118 sleeps=25 aborts=1 capped=18 partial=8 indefinite=1",
+        "RESULT PASS checks=118 sleeps=25 aborts=1 capped=18 partial=8 indefinite=1"
+      ]
+    },
+    {
+      "configuration": "72mhz-16bit",
+      "passed": true,
+      "startup_runs": 3,
+      "logic_captures": 3,
+      "firmware_bytes": 24548,
+      "periodic_tick_interval_us_median": 996.5,
+      "long_wfi_us_median": 15938.416667,
+      "subtick_wfi_us_median": 249.25,
+      "finite_wait_nominal_us_median": 32005,
+      "periodic_tick_isrs": 32,
+      "tickless_tick_isrs": 1,
+      "case_results": [
+        {
+          "periodic": {
+            "nominal_us": 31999,
+            "tick_isrs": 32
+          },
+          "finite": {
+            "nominal_us": 32005,
+            "tick_isrs": 1
+          },
+          "timer_limit": {
+            "nominal_us": 20004,
+            "tick_isrs": 1
+          },
+          "early_irq_phase": {
+            "nominal_us": 7831,
+            "tick_isrs": 8
+          },
+          "abort": {
+            "nominal_us": 26,
+            "tick_isrs": 1
+          },
+          "indefinite": {
+            "nominal_us": 2028,
+            "tick_isrs": 0
+          },
+          "libhal_isr": {
+            "nominal_us": 2036,
+            "tick_isrs": 0
+          },
+          "libhal_timeout": {
+            "nominal_us": 5722,
+            "tick_isrs": 1
+          },
+          "libhal_sleep": {
+            "nominal_us": 20383,
+            "tick_isrs": 1
+          },
+          "counter_rollover": {
+            "nominal_us": 12004,
+            "tick_isrs": 1
+          },
+          "tick_rollover": {
+            "nominal_us": 12004,
+            "tick_isrs": 3
+          }
+        },
+        {
+          "periodic": {
+            "nominal_us": 31999,
+            "tick_isrs": 32
+          },
+          "finite": {
+            "nominal_us": 32005,
+            "tick_isrs": 1
+          },
+          "timer_limit": {
+            "nominal_us": 20004,
+            "tick_isrs": 1
+          },
+          "early_irq_phase": {
+            "nominal_us": 7831,
+            "tick_isrs": 8
+          },
+          "abort": {
+            "nominal_us": 26,
+            "tick_isrs": 1
+          },
+          "indefinite": {
+            "nominal_us": 2028,
+            "tick_isrs": 0
+          },
+          "libhal_isr": {
+            "nominal_us": 2036,
+            "tick_isrs": 0
+          },
+          "libhal_timeout": {
+            "nominal_us": 5729,
+            "tick_isrs": 1
+          },
+          "libhal_sleep": {
+            "nominal_us": 20383,
+            "tick_isrs": 1
+          },
+          "counter_rollover": {
+            "nominal_us": 12004,
+            "tick_isrs": 1
+          },
+          "tick_rollover": {
+            "nominal_us": 12004,
+            "tick_isrs": 3
+          }
+        },
+        {
+          "periodic": {
+            "nominal_us": 31999,
+            "tick_isrs": 32
+          },
+          "finite": {
+            "nominal_us": 32005,
+            "tick_isrs": 1
+          },
+          "timer_limit": {
+            "nominal_us": 20004,
+            "tick_isrs": 1
+          },
+          "early_irq_phase": {
+            "nominal_us": 7831,
+            "tick_isrs": 8
+          },
+          "abort": {
+            "nominal_us": 26,
+            "tick_isrs": 1
+          },
+          "indefinite": {
+            "nominal_us": 2028,
+            "tick_isrs": 0
+          },
+          "libhal_isr": {
+            "nominal_us": 2036,
+            "tick_isrs": 0
+          },
+          "libhal_timeout": {
+            "nominal_us": 5729,
+            "tick_isrs": 1
+          },
+          "libhal_sleep": {
+            "nominal_us": 20383,
+            "tick_isrs": 1
+          },
+          "counter_rollover": {
+            "nominal_us": 12004,
+            "tick_isrs": 1
+          },
+          "tick_rollover": {
+            "nominal_us": 12004,
+            "tick_isrs": 3
+          }
+        }
+      ],
+      "pass_lines": [
+        "RESULT PASS checks=123 sleeps=25 aborts=1 capped=18 partial=8 indefinite=1",
+        "RESULT PASS checks=123 sleeps=25 aborts=1 capped=18 partial=8 indefinite=1",
+        "RESULT PASS checks=123 sleeps=25 aborts=1 capped=18 partial=8 indefinite=1"
+      ]
+    }
+  ],
+  "same_kernel_binary_at_both_clock_speeds": true,
+  "distinct_adapter_packages_for_tick_widths": true,
+  "sustained_16bit": {
+    "observation_seconds": 73,
+    "heartbeats": 72,
+    "all_tick_steps": 1000,
+    "natural_rollover": [
+      {
+        "before": 65019,
+        "after": 483
+      }
+    ]
+  },
+  "not_measured": [
+    "STOP/Standby",
+    "deep-sleep wake-clock restoration",
+    "power consumption"
+  ]
+}
