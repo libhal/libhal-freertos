@@ -8,9 +8,9 @@
 >
 > **Notice added: 2026-12-09.** Original test and capture dates are unchanged.
 
-The libhal v5 waiter provider, currently supported with LLVM/Clang. GCC support
-is deferred. The [legacy v1 integration](../v1/README.md) is kept separately;
-this version does not build its unfinished task/TLS wrapper.
+The libhal v5 waiter provider and cooperative task-exit adapter, supported with
+LLVM/Clang. GCC support is deferred. The
+[legacy v1 integration](../v1/README.md) is kept separately.
 
 Call `hal::freertos::install_waiter_provider()` before starting the scheduler.
 Each task's first call to `hal::current_waiter()` constructs its waiter in
@@ -22,7 +22,8 @@ Task notification index **1** is reserved for the coalescing wakeup latch.
 External code must not consume or overwrite it. Driver notifiers retain a
 pointer to the initiating task's waiter, so completion wakes that task even
 when another task is running. Tasks using this provider must remain alive
-while any notifier could reach their waiter; task deletion remains unsupported.
+while any notifier could reach their waiter. Use cooperative task exit as
+described below when a task needs to finish.
 
 The Conan option `freertos_version` selects the kernel dependency and defaults
 to `11.3.3`. Other versions require an available, compatible FreeRTOS package.
@@ -56,8 +57,37 @@ TLS and switches it with the task context; no application TLS shim is required.
 
 Picolibc stores TLS inside each task's stack allocation. Size every stack,
 including the idle and timer tasks, for the complete application's TLS image,
-alignment padding, and ordinary stack use. Task deletion does not invoke C++
-TLS destructors; the waiter provider's task-lifetime restriction still applies.
+alignment padding, and ordinary stack use.
+
+## Task exit
+
+Use `hal::freertos::task_entry<worker>` as the FreeRTOS entry point and let
+`worker(void*)` return when it finishes:
+
+```cpp
+xTaskCreateStatic(hal::freertos::task_entry<worker>, "worker", stack_size,
+                  argument, 1, stack, &control);
+```
+
+Returning destroys the worker's local objects, then its C++ TLS objects in
+reverse construction order, then calls `vTaskDelete(nullptr)`. TLS destructors
+run in the exiting task with its TLS selected and scheduling enabled. They may
+block or initialize more TLS, but must not throw or delete tasks. Destroy or
+detach every notifier source before the task's waiter can disappear; local
+`hal::notifier::scope` objects clean up as usual.
+
+Direct `vTaskDelete()` calls bypass C++ cleanup. Ask another task to stop
+cooperatively and return from its worker. The wrapper does not provide a join:
+keep its stack and control block alive until the idle task has reclaimed them.
+
+The baremetal adapter supplies `__cxa_thread_atexit` for the LLVM runtime.
+Linking `libhal::freertos` enables Clang's
+`-fc++-static-destructors=thread-local` for consumers. Dependencies containing
+nontrivial TLS must also be compiled with destructor registration enabled.
+Each nontrivial TLS object allocates one destructor record from the FreeRTOS
+heap when constructed; cleanup releases those records. Registration failure
+terminates rather than silently omitting a destructor. Native builds use the
+host runtime for TLS and test the waiter only.
 
 The [STM32F103C8 hardware test](hardware_test/stm32f103c8/README.md) includes
 the recorded on-board TLS and waiter validation results.
@@ -111,6 +141,14 @@ The baremetal build uses the real kernel headers and archives:
 conan build v2 -pr:h hal/tc/llvm-23 -pr:h hal/bare/cortex-m3 \
   -s:h build_type=MinSizeRel --build=missing
 ```
+
+For the Cortex-M3 QEMU task-exit test, install `qemu-system-arm` and add
+`-c user.libhal-freertos:run_qemu=True`, `-o 'freertos/*:FREERTOS_HEAP=4'`
+and `-o 'freertos/*:configUSE_IDLE_HOOK=True'` to that command. CTest uses
+`CROSSCOMPILING_EMULATOR` to run the firmware. It checks local/TLS destruction
+order, task isolation, blocking destructors, new TLS constructed during cleanup,
+heap recovery, static task-storage reuse after idle reclamation and termination
+when destructor registration exhausts the heap.
 
 See the hardware test for its application-owned tick source, reproduction
 commands, captured results, and limits. Other boards still need validation.

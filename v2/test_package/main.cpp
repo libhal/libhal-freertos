@@ -21,18 +21,31 @@ import hal.freertos;
 namespace {
 StaticTask_t control;
 StackType_t stack[512];
+struct cleanup_probe
+{
+  ~cleanup_probe()
+  {
+    hal::current_waiter().clear();
+  }
+};
 void entry(void*)
 {
-  for (;;) {
-    hal::sleep_for(std::chrono::milliseconds(1));
-  }
+  thread_local cleanup_probe cleanup;
+  (void)&cleanup;
+  hal::sleep_for(std::chrono::milliseconds(1));
 }
 }  // namespace
 
 int main()
 {
   hal::freertos::install_waiter_provider();
-  xTaskCreateStatic(entry, "waiter", 512, nullptr, 1, stack, &control);
+  xTaskCreateStatic(hal::freertos::task_entry<entry>,
+                    "waiter",
+                    512,
+                    nullptr,
+                    1,
+                    stack,
+                    &control);
   vTaskStartScheduler();
 }
 
