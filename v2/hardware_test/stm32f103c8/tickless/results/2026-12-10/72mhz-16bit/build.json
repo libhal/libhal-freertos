@@ -1,0 +1,27 @@
+{
+  "target": "STM32F103C8",
+  "build_type": "MinSizeRel",
+  "clock_hz": 72000000,
+  "tick_bits": 16,
+  "tick_hz": 1000,
+  "compiler": "clang version 23.1.0",
+  "packages": {
+    "libhal-freertos": "libhal-freertos/2.0.0-tickless-hardware#45b32881a0a76aaf127bfa36d4a18a53:07ef896cccc1f70c53d256e3afe810e786aee403#3955837eef18955346c701eb10a32017",
+    "libhal": "libhal/5.0.0-alpha.33#c5808ac01ed14c743d6914cdd3da8ce8:53df726cf0c06b85de5bd45a11bc6277d8404be3#4bb882f1117ec7abe84cb170c647ff95",
+    "llvm-toolchain": "llvm-toolchain/23#f9026d08984b5628d83b8221ceea3c7a:d2863177d3db0eb7f35c3addb3e0edc055d673bb#0cd85c3f166e8c04d71f0e870398d9e9",
+    "libhal-util": "libhal-util/6.0.0-alpha.17#ebad9a437f55c74cef8febd6b7694603:1b43f3e2036f28452926646f3be80fd9a09c9d29#4f33870e1ad77324d0ca0817b8a554d7",
+    "freertos": "freertos/11.3.3#2cfd84c9a8b70583408854091193a956:4c6ccc39e9c5a9c539b2ec3fc503327263c6d2a1#ca84b9a62de75c002f3f7c2eb3ea0e62"
+  },
+  "archive_sha256": {
+    "libhal-freertos": "1df59f7fae2b63b417af59e5335ac96cba56e7e11dce0d5b226b40c52cfa8db7",
+    "freertos": "206351d0431e08c12e665475d1116a17091947ae7a54bc79fae817017284a42a"
+  },
+  "firmware_bytes": 24548,
+  "firmware_sha256": "a47c0446c92f3e6f3332f5df07c42b9339dab2c98d27b98da8f412a796167bb4",
+  "flash_verified": true,
+  "source_sha256": {
+    "main.cpp": "9a9340302fe8878a5b464605e281e119fba42c8598beefc5aded581af8009168",
+    "conanfile.py": "2a1084516562ffdf71bac6c47bfd5382dd7f9e89327b0430abb7b25f2eb7f23d",
+    "CMakeLists.txt": "0af137b27d35f4f5a3564a7b676d5fd5b35e46aef1e5463ad2ed56cb3dd72611"
+  }
+}

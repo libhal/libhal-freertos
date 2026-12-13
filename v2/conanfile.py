@@ -81,6 +81,11 @@ class FreeRTOSIntegration(ConanFile):
             self.settings.compiler.version))
         cmake_layout(self, build_folder=str(Path("build") / folder))
 
+    def package_id(self):
+        if self.info.settings.os == "baremetal":
+            # Public inline code and task API types use the kernel's configuration.
+            self.info.requires["freertos"].full_package_mode()
+
     def generate(self):
         tc = CMakeToolchain(self)
         tc.generator = "Ninja"

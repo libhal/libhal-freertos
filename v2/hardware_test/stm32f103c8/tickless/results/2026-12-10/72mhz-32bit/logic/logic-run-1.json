@@ -1,0 +1,30 @@
+{
+  "capture": "logic-run-1.sr",
+  "samplerate_hz": 12000000,
+  "sample_count": 36000000,
+  "mux_bank": "primary/low",
+  "tick_channel": 10,
+  "sleep_channel": 11,
+  "baseline_start_sample": 19323264,
+  "baseline_end_sample": 19753866,
+  "periodic_tick": {
+    "count": 36,
+    "min_us": 995.25,
+    "median_us": 996.3333333333334,
+    "max_us": 998.4166666666666
+  },
+  "long_wfi_window": {
+    "count": 78,
+    "min_us": 11940.416666666666,
+    "median_us": 15938.416666666666,
+    "max_us": 15938.5
+  },
+  "subtick_wfi_window": {
+    "count": 8,
+    "min_us": 249.25,
+    "median_us": 249.33333333333334,
+    "max_us": 249.33333333333334
+  },
+  "complete_wfi_windows": 100,
+  "tick_isrs_inside_wfi_windows": 0
+}
