@@ -35,11 +35,6 @@ on:
   schedule:
     - cron: "0 12 * * 0"
 
-# A new push to a branch cancels that branch's older run.
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   lint:
     uses: libhal/ci/.github/workflows/lint.yml@5.x.y
