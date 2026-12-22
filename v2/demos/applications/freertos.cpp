@@ -13,7 +13,9 @@
 // limitations under the License.
 
 module;
+
 #include <FreeRTOS.h>
+#include <cinttypes>
 #include <task.h>
 
 module freertos_demos;
@@ -58,13 +60,12 @@ public:
 void timer_worker(void*)
 {
   using namespace std::chrono_literals;
-  auto console = resources::console();
   auto timer = resources::timer();
   auto clock = resources::clock();
   timer_completion callback;
   auto const subscription = timer->on_expire(callback);
   thread_local std::uint32_t wakeups = 0;
-  hal::write(*console, "FreeRTOS + libhal v5: static tasks, TLS waiters\r\n");
+  std::printf("FreeRTOS + libhal v5: static tasks, TLS waiters\r\n");
 
   auto previous_blinks = blinks.load(std::memory_order_relaxed);
   while (true) {
@@ -76,7 +77,7 @@ void timer_worker(void*)
       // Recheck the hardware after waking; a wakeup can also be spurious.
       while (timer->scheduled()) {
         if (not operation.block_for(1s)) {
-          hal::write(*console, "FAIL timer notification timeout\r\n");
+          std::printf("FAIL timer notification timeout\r\n");
           std::terminate();
         }
       }
@@ -84,22 +85,21 @@ void timer_worker(void*)
     auto const elapsed = clock->uptime() - start;
     if ((elapsed < hal::cycles_per(clock->frequency(), 95ms)) or
         (elapsed > hal::cycles_per(clock->frequency(), 500ms))) {
-      hal::write(*console, "FAIL timer duration\r\n");
+      std::printf("FAIL timer duration\r\n");
       std::terminate();
     }
     ++wakeups;
     if ((wakeups % 10) == 0) {
       auto const current_blinks = blinks.load(std::memory_order_relaxed);
       if (current_blinks == previous_blinks) {
-        hal::write(*console, "FAIL blinker task did not run\r\n");
+        std::printf("FAIL blinker task did not run\r\n");
         std::terminate();
       }
       previous_blinks = current_blinks;
-      hal::print<96>(
-        *console,
-        "PASS timer ISR -> task notification: wakeups=%lu blinks=%lu\r\n",
-        static_cast<unsigned long>(wakeups),
-        static_cast<unsigned long>(current_blinks));
+      std::printf("PASS timer ISR -> task notification: wakeups=%" PRIu32
+                  " blinks=%" PRIu32 "\r\n",
+                  wakeups,
+                  current_blinks);
     }
   }
 }

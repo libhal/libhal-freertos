@@ -12,7 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 module;
+
 #include <FreeRTOS.h>
+#include <cinttypes>
 #include <task.h>
 
 module freertos_demos;
@@ -79,28 +81,25 @@ void thrower(void* p_index)
 void reporter(void*)
 {
   using namespace std::chrono_literals;
-  auto console = resources::console();
-  hal::write(*console, "\r\nlibexcept FreeRTOS exception test\r\n");
+  std::printf("\r\nlibexcept FreeRTOS exception test\r\n");
   std::array<std::uint32_t, 2> previous{};
   while (true) {
     hal::sleep_for(1s);
     if (wrong_catches.load(std::memory_order_relaxed) != 0) {
-      hal::write(*console, "FAIL a task caught another task's exception\r\n");
+      std::printf("FAIL a task caught another task's exception\r\n");
       std::terminate();
     }
     std::array<std::uint32_t, 2> catches{};
     for (std::size_t i = 0; i < catches.size(); i++) {
       catches[i] = own_catches[i].load(std::memory_order_relaxed);
       if (catches[i] == previous[i]) {
-        hal::write(*console, "FAIL a thrower task stopped catching\r\n");
+        std::printf("FAIL a thrower task stopped catching\r\n");
         std::terminate();
       }
     }
     previous = catches;
-    hal::print<64>(*console,
-                   "PASS catches=%lu/%lu\r\n",
-                   static_cast<unsigned long>(catches[0]),
-                   static_cast<unsigned long>(catches[1]));
+    std::printf(
+      "PASS catches=%" PRIu32 "/%" PRIu32 "\r\n", catches[0], catches[1]);
   }
 }
 }  // namespace
