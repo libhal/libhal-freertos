@@ -16,19 +16,13 @@ name: 📦 v2 Packages
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - ".github/workflows/v2-packages.yml"
+  # ci.yml calls this for pull requests that change it
+  workflow_call:
   release:
     types: [published]
 
 permissions:
   contents: read
-
-# A new push to a branch cancels that branch's older run.
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   llvm:
