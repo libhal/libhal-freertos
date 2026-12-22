@@ -8,7 +8,7 @@
 >
 > **Notice added: 2026-12-09.** Original test and capture dates are unchanged.
 
-[![✅ Checks](https://github.com/libhal/libhal-freertos/actions/workflows/v2-demos.yml/badge.svg)](https://github.com/libhal/libhal-freertos/actions/workflows/v2-demos.yml)
+[![✅ Checks](https://github.com/libhal/libhal-freertos/actions/workflows/ci.yml/badge.svg)](https://github.com/libhal/libhal-freertos/actions/workflows/ci.yml)
 [![GitHub stars](https://img.shields.io/github/stars/libhal/libhal-freertos.svg)](https://github.com/libhal/libhal-freertos/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/libhal/libhal-freertos.svg)](https://github.com/libhal/libhal-freertos/network)
 [![GitHub issues](https://img.shields.io/github/issues/libhal/libhal-freertos.svg)](https://github.com/libhal/libhal-freertos/issues)
