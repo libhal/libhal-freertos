@@ -40,6 +40,7 @@ void printer(void*)
     std::printf("[%s] line %" PRIu32 " stays in one piece\n", name, count);
     if ((count % 16) == 15) {
       using namespace std::chrono_literals;
+      std::printf("[%s] sleeping for 500 ms\n", name);
       hal::sleep_for(500ms);
     }
   }
@@ -62,23 +63,6 @@ void echo(void*)
     }
   }
 }
-
-void start(std::size_t p_index,
-           TaskFunction_t p_function,
-           char const* p_name,
-           UBaseType_t p_priority)
-{
-  auto const task = xTaskCreateStatic(p_function,
-                                      p_name,
-                                      stack_words,
-                                      nullptr,
-                                      p_priority,
-                                      stacks[p_index].data(),
-                                      &controls[p_index]);
-  if (task == nullptr) {
-    std::terminate();
-  }
-}
 }  // namespace
 
 void application()
@@ -86,9 +70,16 @@ void application()
   hal::freertos::install_waiter_provider();
   std::printf("The scheduler isn't running yet, but printf() works\n");
 
-  start(0, printer, "red", 1);
-  start(1, printer, "blue", 1);
-  start(2, echo, "echo", 2);
+  auto const red = xTaskCreateStatic(
+    printer, "red", stack_words, nullptr, 1, stacks[0].data(), &controls[0]);
+  auto const blue = xTaskCreateStatic(
+    printer, "blue", stack_words, nullptr, 1, stacks[1].data(), &controls[1]);
+  auto const echo_task = xTaskCreateStatic(
+    echo, "echo", stack_words, nullptr, 2, stacks[2].data(), &controls[2]);
+  if (red == nullptr or blue == nullptr or echo_task == nullptr) {
+    std::terminate();
+  }
+
   vTaskStartScheduler();
   std::terminate();
 }

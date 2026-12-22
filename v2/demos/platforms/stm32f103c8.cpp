@@ -84,12 +84,12 @@ void initialize_platform()
 
   // Use the board's running clock. No CPU frequency is baked into the kernel.
   // Construct all shared drivers before scheduling can preempt initialization.
-  (void)scheduler_timer();
-  (void)resources::clock();
-  (void)resources::status_led();
+  std::ignore = scheduler_timer();
+  std::ignore = resources::clock();
+  std::ignore = resources::status_led();
   // std::printf() and the rest of stdio use the console, from any task.
   hal::freertos::connect_stdio(resources::console());
-  (void)resources::timer();
+  std::ignore = resources::timer();
 }
 
 extern "C" void vPortSetupTimerInterrupt()
