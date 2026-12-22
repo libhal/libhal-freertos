@@ -27,6 +27,22 @@ while any notifier could reach their waiter; task deletion remains unsupported.
 The Conan option `freertos_version` selects the kernel dependency and defaults
 to `11.3.3`. Other versions require an available, compatible FreeRTOS package.
 
+## Printing from tasks
+
+Call `hal::freertos::connect_stdio()` to let every task use `std::printf()` and
+the rest of stdio on one serial port:
+
+```cpp
+hal::freertos::connect_stdio(resources::console());
+```
+
+Use it instead of `hal::cortex_m::connect_stdio()`, whose streams are for one
+context at a time. Each task collects its line in its own 64-byte buffer, and a
+mutex is held while a line is written out, so lines of up to 64 bytes never mix.
+The buffer is thread-local, so it takes 68 bytes of every task's stack. A program
+that doesn't call it doesn't link any of this. The
+[`stdio` demo](demos/README.md#stdio) shows it.
+
 ## Alpha packages
 
 Use the v2 alpha line with libhal v5:
