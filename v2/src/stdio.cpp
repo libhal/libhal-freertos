@@ -49,6 +49,10 @@ namespace {
 
 void connect_stdio(hal::static_ref<hal::serial> p_serial)
 {
+  if (stdio_serial == &p_serial.get()) {
+    // Starting over would make stdin repeat bytes it has already returned
+    return;
+  }
   stdio_serial = &p_serial.get();
   stdin_position = 0;
 }

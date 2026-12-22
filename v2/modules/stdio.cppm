@@ -48,8 +48,8 @@ namespace hal::inline v5::freertos {
  * task's stack. A program that calls this function needs 68 more bytes in every
  * task's stack, including the idle task's.
  *
- * Each call replaces the previous port. Only call it while no task is using
- * stdio.
+ * Each call replaces the previous port. Connecting the same port again does
+ * nothing. Only call it while no task is using stdio.
  *
  * @param p_serial - the serial port to use for the rest of the program. Writing
  * to it directly as well can mix that output with a task's line.
