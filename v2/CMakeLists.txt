@@ -26,11 +26,12 @@ else()
   find_package(freertos REQUIRED)
 endif()
 
-libhal_add_library(freertos-adapter MODULES
-  modules/hal.freertos.cppm
-  modules/stdio.cppm
+libhal_add_library(freertos-adapter 
+  MODULES
+    modules/hal.freertos.cppm
+    modules/stdio.cppm
   SOURCES
-  src/stdio.cpp
+    src/stdio.cpp
 )
 target_link_libraries(freertos-adapter PUBLIC libhal::libhal libhal::util freertos)
 libhal_apply_compile_options(freertos-adapter)
