@@ -86,7 +86,9 @@ void initialize_platform()
   (void)scheduler_timer();
   (void)resources::clock();
   (void)resources::status_led();
-  (void)resources::console();
+  // std::printf() and the rest of stdio use the console. Only one task prints
+  // at a time in these demos: stdio has no lock.
+  hal::cortex_m::connect_stdio(resources::console());
   (void)resources::timer();
 }
 

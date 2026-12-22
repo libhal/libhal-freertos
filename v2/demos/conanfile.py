@@ -34,7 +34,7 @@ class Demos(ConanFile):
         # alpha.6 adds hal::cortex_m::interrupt_priority() and the usart
         # constructor that takes the receive buffer.
         self.requires(
-            "libhal-arm-mcu/[>=2.0.0-alpha.6 <3, include_prerelease]")
+            "libhal-arm-mcu/[>=2.0.0-alpha.15 <3, include_prerelease]")
         # The v2 provider is merged but not published; build its source first.
         self.requires(
             "libhal-freertos/latest",
