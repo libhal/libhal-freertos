@@ -62,3 +62,12 @@ libhal_apply_compile_options(exception_test)
 libhal_create_hex_file_from(exception_test)
 libhal_create_binary_file_from(exception_test)
 libhal_print_size_of(exception_test)
+
+foreach(demo freertos_demo exception_test)
+    # The demos don't print floats, so link picolibc's printf() without them,
+    # which saves about 5 KB. It still prints 64-bit integers, and prints
+    # "*float*" for a float. To print floats, remove this option.
+    target_link_options(${demo} PRIVATE
+        LINKER:--defsym=vfprintf=__l_vfprintf
+    )
+endforeach()
