@@ -13,7 +13,9 @@
 // limitations under the License.
 
 module;
+
 #include <FreeRTOS.h>
+#include <cinttypes>
 #include <task.h>
 
 module freertos_demos;
@@ -94,10 +96,10 @@ void timer_worker(void*)
         std::terminate();
       }
       previous_blinks = current_blinks;
-      std::printf(
-        "PASS timer ISR -> task notification: wakeups=%lu blinks=%lu\r\n",
-        static_cast<unsigned long>(wakeups),
-        static_cast<unsigned long>(current_blinks));
+      std::printf("PASS timer ISR -> task notification: wakeups=%" PRIu32
+                  " blinks=%" PRIu32 "\r\n",
+                  wakeups,
+                  current_blinks);
     }
   }
 }

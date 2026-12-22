@@ -12,7 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 module;
+
 #include <FreeRTOS.h>
+#include <cinttypes>
 #include <task.h>
 
 module freertos_demos;
@@ -96,9 +98,8 @@ void reporter(void*)
       }
     }
     previous = catches;
-    std::printf("PASS catches=%lu/%lu\r\n",
-                static_cast<unsigned long>(catches[0]),
-                static_cast<unsigned long>(catches[1]));
+    std::printf(
+      "PASS catches=%" PRIu32 "/%" PRIu32 "\r\n", catches[0], catches[1]);
   }
 }
 }  // namespace
