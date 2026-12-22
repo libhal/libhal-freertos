@@ -43,6 +43,24 @@ libhal_create_hex_file_from(freertos_demo)
 libhal_create_binary_file_from(freertos_demo)
 libhal_print_size_of(freertos_demo)
 
+add_executable(stdio)
+target_sources(stdio PRIVATE
+    FILE_SET CXX_MODULES FILES resource_list.cppm
+)
+target_sources(stdio PRIVATE
+    main.cpp
+    platforms/stm32f103c8.cpp
+    applications/stdio.cpp
+)
+target_compile_features(stdio PRIVATE cxx_std_23)
+target_link_libraries(stdio PRIVATE
+    libhal::libhal libhal::util libhal::arm-mcu libhal::freertos freertos
+)
+libhal_apply_compile_options(stdio)
+libhal_create_hex_file_from(stdio)
+libhal_create_binary_file_from(stdio)
+libhal_print_size_of(stdio)
+
 add_executable(exception_test)
 target_sources(exception_test PRIVATE
     FILE_SET CXX_MODULES FILES resource_list.cppm
@@ -63,7 +81,7 @@ libhal_create_hex_file_from(exception_test)
 libhal_create_binary_file_from(exception_test)
 libhal_print_size_of(exception_test)
 
-foreach(demo freertos_demo exception_test)
+foreach(demo freertos_demo stdio exception_test)
     # The demos don't print floats, so link picolibc's printf() without them,
     # which saves about 5 KB. It still prints 64-bit integers, and prints
     # "*float*" for a float. To print floats, remove this option.

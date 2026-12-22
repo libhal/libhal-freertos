@@ -34,7 +34,7 @@ LLVM/Clang is the supported compiler. To test the retained kernel, create
 `-o freertos_version=10.6.0` when creating the waiter provider and building the
 demo.
 
-The `freertos_demo` and `exception_test` ELF, `.hex`, and `.bin`
+The `freertos_demo`, `stdio` and `exception_test` ELF, `.hex`, and `.bin`
 files are written under
 `v2/demos/build/stm32f103c8-clang-23-11.3.3/MinSizeRel/`.
 Use the MCU profile's flash layout when programming the board. Compilation and
@@ -64,6 +64,15 @@ are static. Stack sizes include room for picolibc TLS; increase them if the
 application's TLS image or stack use grows. There are no dynamically created
 tasks. The demo uses the default kernel configuration, including its normal
 non-tickless idle behavior.
+
+## stdio
+
+`stdio` prints from several tasks at once through `hal::freertos::connect_stdio()`.
+
+- Two tasks at the same priority print numbered lines without waiting in
+  between, so FreeRTOS switches between them in the middle of their lines. Each
+  line still comes out in one piece.
+- A third task echoes each line typed at the console.
 
 ## Exception test
 

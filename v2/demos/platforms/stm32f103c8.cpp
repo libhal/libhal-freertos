@@ -22,6 +22,7 @@ import std;
 import hal;
 import hal.arm_mcu.cortex_m;
 import hal.arm_mcu.stm32f1;
+import hal.freertos;
 
 extern "C" void SVC_Handler();
 extern "C" void PendSV_Handler();
@@ -83,13 +84,12 @@ void initialize_platform()
 
   // Use the board's running clock. No CPU frequency is baked into the kernel.
   // Construct all shared drivers before scheduling can preempt initialization.
-  (void)scheduler_timer();
-  (void)resources::clock();
-  (void)resources::status_led();
-  // std::printf() and the rest of stdio use the console. Only one task prints
-  // at a time in these demos: stdio has no lock.
-  hal::cortex_m::connect_stdio(resources::console());
-  (void)resources::timer();
+  std::ignore = scheduler_timer();
+  std::ignore = resources::clock();
+  std::ignore = resources::status_led();
+  // std::printf() and the rest of stdio use the console, from any task.
+  hal::freertos::connect_stdio(resources::console());
+  std::ignore = resources::timer();
 }
 
 extern "C" void vPortSetupTimerInterrupt()

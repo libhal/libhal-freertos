@@ -18,6 +18,8 @@ module;
 
 export module hal.freertos;
 
+export import :stdio;
+
 import std;
 import hal;
 import hal.util;
