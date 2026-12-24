@@ -16,7 +16,7 @@ export module hal.freertos:stdio;
 
 import hal;
 
-namespace hal::inline v5::freertos {
+namespace hal::freertos::inline v2 {
 /**
  * @brief Connect the C library's stdin, stdout and stderr to a serial port that
  * FreeRTOS tasks share
@@ -55,4 +55,4 @@ namespace hal::inline v5::freertos {
  * to it directly as well can mix that output with a task's line.
  */
 export void connect_stdio(hal::static_ref<hal::serial> p_serial);
-}  // namespace hal::inline v5::freertos
+}  // namespace hal::freertos::inline v2

@@ -24,7 +24,7 @@ import std;
 import hal;
 import hal.util;
 
-namespace hal::inline v5::freertos {
+namespace hal::freertos::inline v2 {
 static_assert(configUSE_TASK_NOTIFICATIONS == 1);
 static_assert(configTASK_NOTIFICATION_ARRAY_ENTRIES > 1);
 static_assert(configTICK_RATE_HZ > 0);
@@ -179,4 +179,4 @@ export hal::waiter_provider install_waiter_provider() noexcept
 {
   return hal::set_waiter_provider(&task_waiter::current);
 }
-}  // namespace hal::inline v5::freertos
+}  // namespace hal::freertos::inline v2
