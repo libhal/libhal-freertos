@@ -34,7 +34,7 @@ import std;
 
 import hal;
 
-namespace hal::inline v5::freertos {
+namespace hal::freertos::inline v2 {
 namespace {
 // The serial port stdin, stdout and stderr use. Null until connect_stdio() is
 // called. Only read with picolibc, below.
@@ -56,10 +56,10 @@ void connect_stdio(hal::static_ref<hal::serial> p_serial)
   stdio_serial = &p_serial.get();
   stdin_position = 0;
 }
-}  // namespace hal::inline v5::freertos
+}  // namespace hal::freertos::inline v2
 
 #if defined(__PICOLIBC__)
-namespace hal::inline v5::freertos {
+namespace hal::freertos::inline v2 {
 namespace {
 static_assert(configUSE_MUTEXES == 1);
 static_assert(configSUPPORT_STATIC_ALLOCATION == 1);
@@ -197,7 +197,7 @@ FILE output_stream = {
 };
 // NOLINTEND(cppcoreguidelines-avoid-non-const-global-variables)
 }  // namespace
-}  // namespace hal::inline v5::freertos
+}  // namespace hal::freertos::inline v2
 
 extern "C"
 {
