@@ -18,17 +18,16 @@ module;
 
 export module hal.freertos;
 
+export import :mutex;
 export import :stdio;
+export import :ticks;
 
 import std;
 import hal;
-import hal.util;
 
 namespace hal::freertos::inline v2 {
 static_assert(configUSE_TASK_NOTIFICATIONS == 1);
 static_assert(configTASK_NOTIFICATION_ARRAY_ENTRIES > 1);
-static_assert(configTICK_RATE_HZ > 0);
-static_assert(configTICK_RATE_HZ <= 1'000'000'000);
 
 /**
  * @brief One task's blocking waiter, backed by a binary task notification.
@@ -136,34 +135,6 @@ private:
   {
     require_owner();
     ulTaskNotifyTakeIndexed(notification_index, pdTRUE, 0);
-  }
-
-  template<class Wait>
-  static bool wait_for(time_duration p_duration, Wait p_wait)
-  {
-    // The shared conversion rounds up and saturates very large durations.
-    auto ticks =
-      hal::cycles_per(configTICK_RATE_HZ * hal::hertz::unit, p_duration);
-    constexpr auto capacity = static_cast<TickType_t>(portMAX_DELAY - 2U);
-    static_assert(capacity > 0);
-    while (ticks != 0U) {
-      auto const chunk =
-        static_cast<TickType_t>(std::min<std::uint64_t>(ticks, capacity));
-      // One extra tick accounts for entering part-way through the current tick.
-      // Stay below portMAX_DELAY, which can mean "wait forever".
-      auto const budget = static_cast<TickType_t>(chunk + 1U);
-      auto const start = xTaskGetTickCount();
-      TickType_t elapsed = 0;
-      do {
-        if (p_wait(static_cast<TickType_t>(budget - elapsed))) {
-          return true;
-        }
-        // Modular subtraction handles rollover. Early/aborted waits retry.
-        elapsed = static_cast<TickType_t>(xTaskGetTickCount() - start);
-      } while (elapsed < budget);
-      ticks -= chunk;
-    }
-    return false;
   }
 
   TaskHandle_t const m_task;

@@ -34,8 +34,8 @@ LLVM/Clang is the supported compiler. To test the retained kernel, create
 `-o freertos_version=10.6.0` when creating the waiter provider and building the
 demo.
 
-The `freertos_demo`, `stdio` and `exception_test` ELF, `.hex`, and `.bin`
-files are written under
+The `freertos_demo`, `stdio`, `shared_i2c` and `exception_test` ELF, `.hex`, and
+`.bin` files are written under
 `v2/demos/build/stm32f103c8-clang-23-11.3.3/MinSizeRel/`.
 Use the MCU profile's flash layout when programming the board. Compilation and
 linking do not verify peripheral timing or scheduler behavior on hardware.
@@ -73,6 +73,19 @@ non-tickless idle behavior.
   between, so FreeRTOS switches between them in the middle of their lines. Each
   line still comes out in one piece.
 - A third task echoes each line typed at the console.
+
+## shared_i2c
+
+`shared_i2c` uses one I2C bus from two tasks, through a `hal::thread_safe_i2c`
+and a `hal::freertos::mutex`. Each task lists the devices on the bus every
+500 ms, and both should always find the same ones.
+
+- The bus is I2C1: SCL is PB6 and SDA is PB7. Both need a pull-up resistor, which
+  most sensor boards already have.
+- The platform file creates the bus and its lock. The tasks only see a
+  `hal::i2c`.
+- It raises the bus's `slack` to 10 ms, because the other task can run in the
+  middle of a transaction.
 
 ## Exception test
 
