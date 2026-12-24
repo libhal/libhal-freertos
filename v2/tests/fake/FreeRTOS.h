@@ -23,10 +23,15 @@ typedef struct fake_task* TaskHandle_t;
 #define configTASK_NOTIFICATION_ARRAY_ENTRIES 3
 #define configNUM_THREAD_LOCAL_STORAGE_POINTERS 0
 #define configTICK_RATE_HZ 1000
+#define configUSE_MUTEXES 1
+#define configSUPPORT_STATIC_ALLOCATION 1
 #define portMAX_DELAY ((TickType_t)65535)
 #define pdFALSE 0
 #define pdTRUE 1
+#define taskSCHEDULER_NOT_STARTED 1
 #define taskSCHEDULER_RUNNING 2
+#define taskENTER_CRITICAL()
+#define taskEXIT_CRITICAL()
 typedef enum
 {
   eSetBits

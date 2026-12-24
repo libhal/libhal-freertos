@@ -29,8 +29,11 @@ endif()
 libhal_add_library(freertos-adapter 
   MODULES
     modules/hal.freertos.cppm
+    modules/mutex.cppm
     modules/stdio.cppm
+    modules/ticks.cppm
   SOURCES
+    src/mutex.cpp
     src/stdio.cpp
 )
 target_link_libraries(freertos-adapter PUBLIC libhal::libhal libhal::util freertos)
@@ -45,6 +48,11 @@ if(LIBHAL_FREERTOS_HOST_TESTS)
   libhal_apply_compile_options(waiter-test)
   add_test(NAME waiter COMMAND waiter-test)
   set_tests_properties(waiter PROPERTIES TIMEOUT 300)
+  add_executable(mutex-test tests/mutex.test.cpp)
+  target_link_libraries(mutex-test PRIVATE freertos-adapter Boost::ut)
+  libhal_apply_compile_options(mutex-test)
+  add_test(NAME mutex COMMAND mutex-test)
+  set_tests_properties(mutex PROPERTIES TIMEOUT 300)
 else()
   set_target_properties(freertos-adapter PROPERTIES EXPORT_NAME freertos)
   libhal_install_library(freertos-adapter NAMESPACE libhal
