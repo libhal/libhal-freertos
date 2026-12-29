@@ -110,15 +110,60 @@ private:
     }
   }
 
-  bool driver_block_for(time_duration p_timeout) override
+  /**
+   * @brief The tick count since the scheduler started, in 64 bits.
+   *
+   * `xTaskGetTickCount()` alone rolls over, after 65 seconds at 1 kHz if ticks
+   * are 16 bits wide.
+   */
+  static u64 uptime_ticks()
+  {
+    constexpr u32 tick_bits = std::numeric_limits<TickType_t>::digits;
+    static_assert(tick_bits <= 32);
+    TimeOut_t time{};
+    vTaskSetTimeOutState(&time);
+    auto const rollovers =
+      static_cast<std::make_unsigned_t<BaseType_t>>(time.xOverflowCount);
+    return (static_cast<u64>(rollovers) << tick_bits) + time.xTimeOnEntering;
+  }
+
+  /// Returns the tick count to give up at
+  u64 driver_start_timeout(time_duration p_timeout) override
   {
     require_owner();
+    auto const now = uptime_ticks();
     if (p_timeout <= time_duration::zero()) {
-      return ulTaskNotifyTakeIndexed(notification_index, pdTRUE, 0) != 0U;
+      return now;
     }
-    return wait_for(p_timeout, [](TickType_t p_ticks) {
-      return ulTaskNotifyTakeIndexed(notification_index, pdTRUE, p_ticks) != 0U;
-    });
+    // One extra tick accounts for starting part-way through the current tick.
+    // The conversion rounds up and saturates very large durations.
+    auto const longest = std::numeric_limits<u64>::max() - now - 1U;
+    auto const ticks =
+      hal::cycles_per(configTICK_RATE_HZ * hal::hertz::unit, p_timeout);
+    return now + std::min<u64>(ticks, longest) + 1U;
+  }
+
+  bool driver_block_until(timeout& p_timeout) override
+  {
+    require_owner();
+    // portMAX_DELAY can mean "wait forever", so wait again for longer times
+    constexpr u64 longest_wait = portMAX_DELAY - 1U;
+    auto now = uptime_ticks();
+    do {
+      bool const late = now >= p_timeout.state;
+      auto const ticks_left = late ? 0U : (p_timeout.state - now);
+      auto const wait =
+        static_cast<TickType_t>(std::min(ticks_left, longest_wait));
+      if (ulTaskNotifyTakeIndexed(notification_index, pdTRUE, wait) != 0U) {
+        if (p_timeout.late) {
+          return false;
+        }
+        p_timeout.late = late;
+        return true;
+      }
+      now = uptime_ticks();
+    } while (now < p_timeout.state);
+    return false;
   }
 
   void driver_sleep_for(time_duration p_duration) override

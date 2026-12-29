@@ -29,6 +29,7 @@ struct fake_task
 namespace {
 thread_local fake_task task;
 thread_local TickType_t now = 0;
+thread_local BaseType_t rollovers = 0;
 thread_local bool in_interrupt = false;
 thread_local bool abort_once = false;
 thread_local unsigned int task_handle_queries = 0;
@@ -39,9 +40,19 @@ thread_local std::vector<TickType_t> waits;
 thread_local std::vector<TickType_t> sleeps;
 thread_local void (*on_wait)() = nullptr;
 
+void advance(TickType_t p_ticks)
+{
+  auto const before = now;
+  now = static_cast<TickType_t>(now + p_ticks);
+  if (now < before) {
+    rollovers++;
+  }
+}
+
 void reset()
 {
   now = 0;
+  rollovers = 0;
   in_interrupt = false;
   abort_once = false;
   task_notifications = 0;
@@ -109,19 +120,23 @@ extern "C"
     if (task.notifications[p_index] != 0U) {
       return std::exchange(task.notifications[p_index], 0U);
     }
-    now = static_cast<TickType_t>(now + (abort_once ? 1U : p_ticks));
+    advance(abort_once ? 1U : p_ticks);
     abort_once = false;
     return 0;
   }
   void vTaskDelay(TickType_t p_ticks)
   {
     sleeps.push_back(p_ticks);
-    now = static_cast<TickType_t>(now + (abort_once ? 1U : p_ticks));
+    advance(abort_once ? 1U : p_ticks);
     abort_once = false;
   }
   TickType_t xTaskGetTickCount(void)
   {
     return now;
+  }
+  void vTaskSetTimeOutState(TimeOut_t* p_time)
+  {
+    *p_time = { .xOverflowCount = rollovers, .xTimeOnEntering = now };
   }
 }  // extern "C"
 // NOLINTEND(readability-identifier-naming)
@@ -231,7 +246,7 @@ try {
     reset();
     auto& first = hal::current_waiter();
     expect(not first.block_for(70s));
-    expect(waits == std::vector<TickType_t>{ 65534, 4468 });
+    expect(waits == std::vector<TickType_t>{ 65534, 4467 });
   };
   "maximum duration conversion stays finite"_test = [] {
     reset();
@@ -239,6 +254,46 @@ try {
     first.notify();
     expect(first.block_for(hal::time_duration::max()));
     expect(waits.front() < portMAX_DELAY);
+  };
+  "notifications don't extend a timeout"_test = [] {
+    reset();
+    auto& first = hal::current_waiter();
+    auto limit = first.start_timeout(10ms);
+    advance(4);
+    first.notify();
+    expect(first.block_until(limit));
+    expect(not first.block_until(limit));
+    expect(now == 11U);
+    expect(waits == std::vector<TickType_t>{ 7, 7 });
+  };
+  "a timeout accepts one notification after its time ran out"_test = [] {
+    reset();
+    auto& first = hal::current_waiter();
+    auto limit = first.start_timeout(1ms);
+    advance(5);
+    first.notify();
+    expect(first.block_until(limit));
+    first.notify();
+    expect(not first.block_until(limit));
+    expect(now == 5U);
+  };
+  "waiting for something else counts toward a timeout"_test = [] {
+    reset();
+    auto& first = hal::current_waiter();
+    auto limit = first.start_timeout(10ms);
+    hal::sleep_for(3ms);
+    expect(not first.block_for(2ms));
+    expect(not first.block_until(limit));
+    expect(now == 11U);
+  };
+  "a timeout lasts through more than one rollover"_test = [] {
+    reset();
+    auto& first = hal::current_waiter();
+    now = 65000;
+    auto limit = first.start_timeout(200s);
+    expect(not first.block_until(limit));
+    expect(rollovers == 4_i);
+    expect(now == static_cast<TickType_t>(65000U + 200'001U));
   };
   "sleep ignores notifications and tolerates early returns"_test = [] {
     reset();
