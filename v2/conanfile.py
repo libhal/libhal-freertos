@@ -40,6 +40,8 @@ class FreeRTOSIntegration(ConanFile):
     def export_sources(self):
         copy(self, "LICENSE", src=str(Path(self.recipe_folder).parent),
              dst=self.export_sources_folder)
+        copy(self, "NOTICE", src=str(Path(self.recipe_folder).parent),
+             dst=self.export_sources_folder)
 
     def requirements(self):
         # libhal 5 and libhal-util 6 are only released as pre-releases
@@ -106,6 +108,8 @@ class FreeRTOSIntegration(ConanFile):
                 "Host builds are simulated tests only and cannot be packaged")
         CMake(self).install()
         copy(self, "LICENSE", src=self.source_folder,
+             dst=str(Path(self.package_folder) / "licenses"))
+        copy(self, "NOTICE", src=self.source_folder,
              dst=str(Path(self.package_folder) / "licenses"))
 
     def package_info(self):
