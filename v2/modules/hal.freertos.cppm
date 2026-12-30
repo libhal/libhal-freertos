@@ -130,8 +130,17 @@ private:
   time_point driver_now() override
   {
     require_owner();
-    return time_point(hal::duration_from_cycles(
-      configTICK_RATE_HZ * hal::hertz::unit, uptime_ticks()));
+    constexpr u64 nanoseconds_per_second = time_duration::period::den;
+    if constexpr ((nanoseconds_per_second % configTICK_RATE_HZ) == 0) {
+      // A tick is a whole number of nanoseconds, as it is at 1 kHz, so this
+      // doesn't have to divide.
+      constexpr u64 tick = nanoseconds_per_second / configTICK_RATE_HZ;
+      return time_point(
+        time_duration(static_cast<time_duration::rep>(uptime_ticks() * tick)));
+    } else {
+      return time_point(hal::duration_from_cycles(
+        configTICK_RATE_HZ * hal::hertz::unit, uptime_ticks()));
+    }
   }
 
   bool driver_block_until(time_point p_deadline) override
