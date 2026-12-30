@@ -31,14 +31,14 @@ static_assert(configTICK_RATE_HZ > 0);
 static_assert(configTICK_RATE_HZ <= 1'000'000'000);
 
 /**
- * @brief One task's blocking waiter, backed by a binary task notification.
+ * @brief One task's waiter, backed by a binary task notification.
  *
  * Constructed automatically in C++ thread-local storage on first use by each
  * task. Reserves task notification index 1. The runtime must initialize and
  * switch C++ TLS for every task before the provider is used. Tasks using this
  * provider must remain alive while any notifier could reach their waiter.
  */
-class task_waiter final : public hal::blocking_waiter
+class task_waiter final : public hal::waiter
 {
 public:
   task_waiter(task_waiter const&) = delete;
@@ -51,10 +51,10 @@ public:
 
   /**
    * @brief Return the running task's automatically constructed waiter.
-   * @return blocking_waiter& - the calling task's thread-local waiter
+   * @return waiter& - the calling task's thread-local waiter
    * @note Calling from an ISR or outside scheduling is a contract violation.
    */
-  static hal::blocking_waiter& current()
+  static hal::waiter& current()
   {
     require_task_context();
     thread_local task_waiter instance{ xTaskGetCurrentTaskHandle() };
@@ -101,7 +101,7 @@ private:
     }
   }
 
-  void driver_block() override
+  void driver_wait() override
   {
     require_owner();
     while (ulTaskNotifyTakeIndexed(notification_index, pdTRUE, portMAX_DELAY) ==
@@ -143,7 +143,7 @@ private:
     }
   }
 
-  bool driver_block_until(time_point p_deadline) override
+  bool driver_wait_until(time_point p_deadline) override
   {
     require_owner();
     // Check before the time is worked out, which takes a while. A notification
@@ -178,7 +178,7 @@ private:
   {
     require_owner();
     if (p_duration > time_duration::zero()) {
-      wait_for(p_duration, [](TickType_t p_ticks) {
+      wait_in_chunks(p_duration, [](TickType_t p_ticks) {
         vTaskDelay(p_ticks);
         return false;
       });
@@ -192,7 +192,7 @@ private:
   }
 
   template<class Wait>
-  static bool wait_for(time_duration p_duration, Wait p_wait)
+  static bool wait_in_chunks(time_duration p_duration, Wait p_wait)
   {
     // The shared conversion rounds up and saturates very large durations.
     auto ticks =

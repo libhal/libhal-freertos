@@ -128,7 +128,7 @@ edges separated by `vTaskDelay(1)`. This identifies the bank and measures
 64 waiter returns, alternating task-context and ISR notifications. Each ISR
 raises its marker after the compiler's entry prologue and lowers it before
 the exit epilogue. The receiving task raises its marker immediately after
-`block_for()` returns, before checking the result.
+`wait_for()` returns, before checking the result.
 
 ```sh
 python3 -m pip install pyserial numpy

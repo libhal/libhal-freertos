@@ -76,7 +76,7 @@ void timer_worker(void*)
       timer->schedule(100ms);
       // Recheck the hardware after waking; a wakeup can also be spurious.
       while (timer->scheduled()) {
-        if (not operation.block_for(1s)) {
+        if (not operation.wait_for(1s)) {
           std::printf("FAIL timer notification timeout\r\n");
           std::terminate();
         }
