@@ -127,42 +127,41 @@ private:
     return (static_cast<u64>(rollovers) << tick_bits) + time.xTimeOnEntering;
   }
 
-  /// Returns the tick count to give up at
-  u64 driver_start_timeout(time_duration p_timeout) override
+  time_point driver_now() override
   {
     require_owner();
-    auto const now = uptime_ticks();
-    if (p_timeout <= time_duration::zero()) {
-      return now;
-    }
-    // One extra tick accounts for starting part-way through the current tick.
-    // The conversion rounds up and saturates very large durations.
-    auto const longest = std::numeric_limits<u64>::max() - now - 1U;
-    auto const ticks =
-      hal::cycles_per(configTICK_RATE_HZ * hal::hertz::unit, p_timeout);
-    return now + std::min<u64>(ticks, longest) + 1U;
+    return time_point(hal::duration_from_cycles(
+      configTICK_RATE_HZ * hal::hertz::unit, uptime_ticks()));
   }
 
-  bool driver_block_until(timeout& p_timeout) override
+  bool driver_block_until(time_point p_deadline) override
   {
     require_owner();
+    // Check before the time is worked out, which takes a while. A notification
+    // that arrives after the deadline stays latched. Otherwise frequent ones
+    // could keep a loop that calls this going forever.
+    if (ulTaskNotifyTakeIndexed(notification_index, pdTRUE, 0) != 0U) {
+      return true;
+    }
+    if (p_deadline <= time_point{}) {
+      return false;
+    }
+
     // portMAX_DELAY can mean "wait forever", so wait again for longer times
     constexpr u64 longest_wait = portMAX_DELAY - 1U;
-    auto now = uptime_ticks();
-    do {
-      bool const late = now >= p_timeout.state;
-      auto const ticks_left = late ? 0U : (p_timeout.state - now);
-      auto const wait =
-        static_cast<TickType_t>(std::min(ticks_left, longest_wait));
-      if (ulTaskNotifyTakeIndexed(notification_index, pdTRUE, wait) != 0U) {
-        if (p_timeout.late) {
-          return false;
-        }
-        p_timeout.late = late;
+    // The conversion rounds up and saturates very large durations.
+    auto const end = hal::cycles_per(configTICK_RATE_HZ * hal::hertz::unit,
+                                     p_deadline.time_since_epoch());
+    // The deadline may have been made part-way through a tick, so it has only
+    // passed once the tick count is beyond its tick.
+    for (auto now = uptime_ticks(); now <= end; now = uptime_ticks()) {
+      auto const ticks_left = std::min(end - now, longest_wait - 1U) + 1U;
+      if (ulTaskNotifyTakeIndexed(notification_index,
+                                  pdTRUE,
+                                  static_cast<TickType_t>(ticks_left)) != 0U) {
         return true;
       }
-      now = uptime_ticks();
-    } while (now < p_timeout.state);
+    }
     return false;
   }
 

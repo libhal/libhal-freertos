@@ -225,7 +225,7 @@ try {
     reset();
     auto& first = hal::current_waiter();
     expect(not first.block_for(1500us));
-    expect(waits == std::vector<TickType_t>{ 3 });
+    expect(waits == std::vector<TickType_t>{ 0, 3 });
     expect(not first.block_for(-1ns));
     expect(waits.back() == 0U);
     expect(not first.block_for(1ns));
@@ -240,58 +240,61 @@ try {
     abort_once = true;
     expect(not first.block_for(1ms));
     expect(now == 1U);
-    expect(waits == std::vector<TickType_t>{ 2, 1 });
+    expect(waits == std::vector<TickType_t>{ 0, 2, 1 });
   };
   "long waits stay finite and chunk without early timeout"_test = [] {
     reset();
     auto& first = hal::current_waiter();
     expect(not first.block_for(70s));
-    expect(waits == std::vector<TickType_t>{ 65534, 4467 });
+    expect(waits == std::vector<TickType_t>{ 0, 65534, 4467 });
   };
   "maximum duration conversion stays finite"_test = [] {
     reset();
     auto& first = hal::current_waiter();
-    first.notify();
+    now = 5;
+    on_wait = +[] {
+      // The first check doesn't wait, so let the notification come later
+      on_wait = +[] { hal::current_waiter().notify(); };
+    };
     expect(first.block_for(hal::time_duration::max()));
-    expect(waits.front() < portMAX_DELAY);
+    expect(waits.back() == portMAX_DELAY - 1U);
   };
-  "notifications don't extend a timeout"_test = [] {
+  "notifications don't move a deadline"_test = [] {
     reset();
     auto& first = hal::current_waiter();
-    auto limit = first.start_timeout(10ms);
+    auto const deadline = first.now() + 10ms;
     advance(4);
     first.notify();
-    expect(first.block_until(limit));
-    expect(not first.block_until(limit));
+    expect(first.block_until(deadline));
+    expect(not first.block_until(deadline));
     expect(now == 11U);
-    expect(waits == std::vector<TickType_t>{ 7, 7 });
+    expect(waits == std::vector<TickType_t>{ 0, 0, 7 });
   };
-  "a timeout accepts one notification after its time ran out"_test = [] {
+  "a latched notification counts after the deadline"_test = [] {
     reset();
     auto& first = hal::current_waiter();
-    auto limit = first.start_timeout(1ms);
+    auto const deadline = first.now() + 1ms;
     advance(5);
     first.notify();
-    expect(first.block_until(limit));
-    first.notify();
-    expect(not first.block_until(limit));
+    expect(first.block_until(deadline));
+    expect(not first.block_until(deadline));
     expect(now == 5U);
   };
-  "waiting for something else counts toward a timeout"_test = [] {
+  "waiting for something else counts toward a deadline"_test = [] {
     reset();
     auto& first = hal::current_waiter();
-    auto limit = first.start_timeout(10ms);
+    auto const deadline = first.now() + 10ms;
     hal::sleep_for(3ms);
     expect(not first.block_for(2ms));
-    expect(not first.block_until(limit));
+    expect(not first.block_until(deadline));
     expect(now == 11U);
   };
-  "a timeout lasts through more than one rollover"_test = [] {
+  "a deadline lasts through more than one rollover"_test = [] {
     reset();
     auto& first = hal::current_waiter();
     now = 65000;
-    auto limit = first.start_timeout(200s);
-    expect(not first.block_until(limit));
+    auto const deadline = first.now() + 200s;
+    expect(not first.block_until(deadline));
     expect(rollovers == 4_i);
     expect(now == static_cast<TickType_t>(65000U + 200'001U));
   };
