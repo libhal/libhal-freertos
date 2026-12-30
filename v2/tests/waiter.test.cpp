@@ -120,8 +120,10 @@ extern "C"
     if (task.notifications[p_index] != 0U) {
       return std::exchange(task.notifications[p_index], 0U);
     }
-    advance(abort_once ? 1U : p_ticks);
-    abort_once = false;
+    if (p_ticks != 0U) {
+      advance(abort_once ? 1U : p_ticks);
+      abort_once = false;
+    }
     return 0;
   }
   void vTaskDelay(TickType_t p_ticks)
