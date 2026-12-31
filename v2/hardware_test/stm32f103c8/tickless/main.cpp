@@ -259,7 +259,7 @@ void run(void*)
     early_wake_us = 2000;
     counts = clock_count();
     irqs = tick_interrupts;
-    check(operation.block_for(100ms));
+    check(operation.wait_for(100ms));
     check((clock_count() - counts) < 4000);
     report(clock_count() - counts, tick_interrupts - irqs);
   }
@@ -270,7 +270,7 @@ void run(void*)
     hal::notifier::scope operation(completion, hal::notifier::no_disarm{});
     counts = clock_count();
     irqs = tick_interrupts;
-    check(not operation.block_for(5ms));
+    check(not operation.wait_for(5ms));
     auto const elapsed = clock_count() - counts;
     check(elapsed >= 5000);
     check(elapsed < 8000);

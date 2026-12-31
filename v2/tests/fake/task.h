@@ -13,7 +13,13 @@
 // limitations under the License.
 #pragma once
 #include <FreeRTOS.h>
-// NOLINTBEGIN(readability-identifier-naming): Match FreeRTOS's C ABI.
+// NOLINTBEGIN(readability-identifier-naming, modernize-use-using): Match
+// FreeRTOS's C ABI.
+typedef struct xTIME_OUT
+{
+  BaseType_t xOverflowCount;
+  TickType_t xTimeOnEntering;
+} TimeOut_t;
 #ifdef __cplusplus
 extern "C"
 {
@@ -32,7 +38,8 @@ extern "C"
   unsigned int ulTaskNotifyTakeIndexed(UBaseType_t, BaseType_t, TickType_t);
   void vTaskDelay(TickType_t);
   TickType_t xTaskGetTickCount(void);
+  void vTaskSetTimeOutState(TimeOut_t*);
 #ifdef __cplusplus
 }
 #endif
-// NOLINTEND(readability-identifier-naming)
+// NOLINTEND(readability-identifier-naming, modernize-use-using)

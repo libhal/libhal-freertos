@@ -29,7 +29,7 @@ class Demos(ConanFile):
 
     def requirements(self):
         # The v5 ecosystem is currently published as alpha releases.
-        self.requires("libhal/[>=5.0.0-alpha.30 <6, include_prerelease]")
+        self.requires("libhal/[>=5.0.0-alpha.48 <6, include_prerelease]")
         self.requires("libhal-util/[>=6.0.0-alpha.17 <7, include_prerelease]")
         # alpha.6 adds hal::cortex_m::interrupt_priority() and the usart
         # constructor that takes the receive buffer.
