@@ -30,14 +30,14 @@ static_assert(configUSE_TASK_NOTIFICATIONS == 1);
 static_assert(configTASK_NOTIFICATION_ARRAY_ENTRIES > 1);
 
 /**
- * @brief One task's blocking waiter, backed by a binary task notification.
+ * @brief One task's waiter, backed by a binary task notification.
  *
  * Constructed automatically in C++ thread-local storage on first use by each
  * task. Reserves task notification index 1. The runtime must initialize and
  * switch C++ TLS for every task before the provider is used. Tasks using this
  * provider must remain alive while any notifier could reach their waiter.
  */
-class task_waiter final : public hal::blocking_waiter
+class task_waiter final : public hal::waiter
 {
 public:
   task_waiter(task_waiter const&) = delete;
@@ -50,10 +50,10 @@ public:
 
   /**
    * @brief Return the running task's automatically constructed waiter.
-   * @return blocking_waiter& - the calling task's thread-local waiter
+   * @return waiter& - the calling task's thread-local waiter
    * @note Calling from an ISR or outside scheduling is a contract violation.
    */
-  static hal::blocking_waiter& current()
+  static hal::waiter& current()
   {
     require_task_context();
     thread_local task_waiter instance{ xTaskGetCurrentTaskHandle() };
@@ -100,7 +100,7 @@ private:
     }
   }
 
-  void driver_block() override
+  void driver_wait() override
   {
     require_owner();
     while (ulTaskNotifyTakeIndexed(notification_index, pdTRUE, portMAX_DELAY) ==
@@ -109,22 +109,75 @@ private:
     }
   }
 
-  bool driver_block_for(time_duration p_timeout) override
+  /**
+   * @brief The tick count since the scheduler started, in 64 bits.
+   *
+   * `xTaskGetTickCount()` alone rolls over, after 65 seconds at 1 kHz if ticks
+   * are 16 bits wide.
+   */
+  static u64 uptime_ticks()
+  {
+    constexpr u32 tick_bits = std::numeric_limits<TickType_t>::digits;
+    static_assert(tick_bits <= 32);
+    TimeOut_t time{};
+    vTaskSetTimeOutState(&time);
+    auto const rollovers =
+      static_cast<std::make_unsigned_t<BaseType_t>>(time.xOverflowCount);
+    return (static_cast<u64>(rollovers) << tick_bits) + time.xTimeOnEntering;
+  }
+
+  time_point driver_now() override
   {
     require_owner();
-    if (p_timeout <= time_duration::zero()) {
-      return ulTaskNotifyTakeIndexed(notification_index, pdTRUE, 0) != 0U;
+    constexpr u64 nanoseconds_per_second = time_duration::period::den;
+    if constexpr ((nanoseconds_per_second % configTICK_RATE_HZ) == 0) {
+      // A tick is a whole number of nanoseconds, as it is at 1 kHz, so this
+      // doesn't have to divide.
+      constexpr u64 tick = nanoseconds_per_second / configTICK_RATE_HZ;
+      return time_point(
+        time_duration(static_cast<time_duration::rep>(uptime_ticks() * tick)));
+    } else {
+      return time_point(hal::duration_from_cycles(
+        configTICK_RATE_HZ * hal::hertz::unit, uptime_ticks()));
     }
-    return wait_for(p_timeout, [](TickType_t p_ticks) {
-      return ulTaskNotifyTakeIndexed(notification_index, pdTRUE, p_ticks) != 0U;
-    });
+  }
+
+  bool driver_wait_until(time_point p_deadline) override
+  {
+    require_owner();
+    // Check before the time is worked out, which takes a while. A notification
+    // that arrives after the deadline stays latched. Otherwise frequent ones
+    // could keep a loop that calls this going forever.
+    if (ulTaskNotifyTakeIndexed(notification_index, pdTRUE, 0) != 0U) {
+      return true;
+    }
+    if (p_deadline <= time_point{}) {
+      return false;
+    }
+
+    // portMAX_DELAY can mean "wait forever", so wait again for longer times
+    constexpr u64 longest_wait = portMAX_DELAY - 1U;
+    // The conversion rounds up and saturates very large durations.
+    auto const end = hal::cycles_per(configTICK_RATE_HZ * hal::hertz::unit,
+                                     p_deadline.time_since_epoch());
+    // The deadline may have been made part-way through a tick, so it has only
+    // passed once the tick count is beyond its tick.
+    for (auto now = uptime_ticks(); now <= end; now = uptime_ticks()) {
+      auto const ticks_left = std::min(end - now, longest_wait - 1U) + 1U;
+      if (ulTaskNotifyTakeIndexed(notification_index,
+                                  pdTRUE,
+                                  static_cast<TickType_t>(ticks_left)) != 0U) {
+        return true;
+      }
+    }
+    return false;
   }
 
   void driver_sleep_for(time_duration p_duration) override
   {
     require_owner();
     if (p_duration > time_duration::zero()) {
-      wait_for(p_duration, [](TickType_t p_ticks) {
+      hal::freertos::wait_for(p_duration, [](TickType_t p_ticks) {
         vTaskDelay(p_ticks);
         return false;
       });
