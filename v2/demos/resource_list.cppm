@@ -21,6 +21,8 @@ hal::static_ref<hal::output_pin> status_led();
 hal::static_ref<hal::steady_clock> clock();
 hal::static_ref<hal::serial> console();
 hal::static_ref<hal::timed_interrupt> timer();
+/// Safe to use from several tasks
+hal::static_ref<hal::i2c> i2c();
 }  // namespace resources
 
 export void initialize_platform();

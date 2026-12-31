@@ -61,6 +61,24 @@ libhal_create_hex_file_from(stdio)
 libhal_create_binary_file_from(stdio)
 libhal_print_size_of(stdio)
 
+add_executable(shared_i2c)
+target_sources(shared_i2c PRIVATE
+    FILE_SET CXX_MODULES FILES resource_list.cppm
+)
+target_sources(shared_i2c PRIVATE
+    main.cpp
+    platforms/stm32f103c8.cpp
+    applications/shared_i2c.cpp
+)
+target_compile_features(shared_i2c PRIVATE cxx_std_23)
+target_link_libraries(shared_i2c PRIVATE
+    libhal::libhal libhal::util libhal::arm-mcu libhal::freertos freertos
+)
+libhal_apply_compile_options(shared_i2c)
+libhal_create_hex_file_from(shared_i2c)
+libhal_create_binary_file_from(shared_i2c)
+libhal_print_size_of(shared_i2c)
+
 add_executable(exception_test)
 target_sources(exception_test PRIVATE
     FILE_SET CXX_MODULES FILES resource_list.cppm
@@ -81,7 +99,7 @@ libhal_create_hex_file_from(exception_test)
 libhal_create_binary_file_from(exception_test)
 libhal_print_size_of(exception_test)
 
-foreach(demo freertos_demo stdio exception_test)
+foreach(demo freertos_demo stdio shared_i2c exception_test)
     # The demos don't print floats, so link picolibc's printf() without them,
     # which saves about 5 KB. It still prints 64-bit integers, and prints
     # "*float*" for a float. To print floats, remove this option.

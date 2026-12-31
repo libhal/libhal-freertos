@@ -20,6 +20,7 @@ module freertos_demos;
 
 import std;
 import hal;
+import hal.util;
 import hal.arm_mcu.cortex_m;
 import hal.arm_mcu.stm32f1;
 import hal.freertos;
@@ -63,6 +64,23 @@ hal::static_ref<hal::timed_interrupt> timer()
 {
   static hal::stm32f1::timer timer(hal::stm32f1::peripheral::timer2);
   return timer;
+}
+
+hal::static_ref<hal::i2c> i2c()
+{
+  using namespace std::chrono_literals;
+  static hal::freertos::mutex bus_lock;
+  // The bus is created inside the thread_safe_i2c, so no task can use it
+  // without taking the lock.
+  static hal::thread_safe_i2c i2c1(
+    [] {
+      // Another task can run in the middle of a transaction, usually for one
+      // 1 ms tick. The slack has to be longer than that.
+      return hal::stm32f1::polled_i2c(
+        hal::stm32f1::peripheral::i2c1, clock(), { .slack = 10ms });
+    },
+    bus_lock);
+  return i2c1;
 }
 }  // namespace resources
 

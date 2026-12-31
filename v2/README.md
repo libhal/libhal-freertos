@@ -43,6 +43,27 @@ The buffer is thread-local, so it takes 68 bytes of every task's stack. A progra
 that doesn't call it doesn't link any of this. The
 [`stdio` demo](demos/README.md#stdio) shows it.
 
+## Sharing something between tasks
+
+`hal::freertos::mutex` lets one task at a time use something. It implements
+`hal::timed_lock`, `hal::pollable_lock` and `hal::basic_lock`, so it works with
+every libhal driver that takes a lock. This makes an I2C bus safe to use from
+several tasks:
+
+```cpp
+static hal::freertos::mutex bus_lock;
+static hal::thread_safe_i2c i2c(bus, bus_lock);
+```
+
+- A task that waits for the lock sleeps. The task that has the lock runs at the
+  waiting task's priority until it unlocks, if that is higher.
+- It can be created and used before the scheduler starts, when there is nothing
+  to lock out yet. A plain FreeRTOS mutex would leave interrupts masked until the
+  scheduler starts.
+- Interrupts can't use it. Trying to ends the program with `std::terminate()`.
+
+The [`shared_i2c` demo](demos/README.md#shared_i2c) shows it.
+
 ## Alpha packages
 
 Use the v2 alpha line with libhal v5:
